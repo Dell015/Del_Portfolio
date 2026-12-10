@@ -28,10 +28,15 @@ const MIN_DELTA = 6;
  * responsive, big enough that the tail of a swipe that just reached the end doesn't jump.
  */
 const EDGE_PUSH_PX = 180;
-/** Hero ↔ About: the portrait turning into the black hole plays slower than a plain move. */
-const ABOUT_GLIDE_S = 2.4;
+/**
+ * Hero ↔ About: the portrait turning into the black hole plays slower than a plain move,
+ * on a gentler curve. Cubic easing peaks at 3× the average speed mid-move, which is exactly
+ * when the portrait morphs; sine peaks at about 1.6×, so the morph stays watchable.
+ */
+const ABOUT_GLIDE_S = 3.4;
 
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
 
 function isTyping(t: EventTarget | null) {
   return t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
@@ -114,7 +119,7 @@ export function ChapterScroll() {
       return i;
     };
 
-    const glide = (y: number, seconds?: number) => {
+    const glide = (y: number, seconds?: number, easing: (t: number) => number = easeInOutCubic) => {
       const lenis = getLenis();
       const from = container.scrollTop;
       const vh = container.clientHeight || 1;
@@ -133,7 +138,7 @@ export function ChapterScroll() {
       if (lenis.isStopped) lenis.start();
       lenis.scrollTo(y, {
         duration: dur,
-        easing: easeInOutCubic,
+        easing,
         force: true,
         onComplete: () => {
           if (pending === y) pending = null;
@@ -190,7 +195,10 @@ export function ChapterScroll() {
         if (!pushedThrough()) return;
         push = 0;
         const next = chapters[i + 1];
-        if (next) glide(next.y, c.id === "hero" && next.id === "about" ? ABOUT_GLIDE_S : undefined);
+        if (next) {
+          if (c.id === "hero" && next.id === "about") glide(next.y, ABOUT_GLIDE_S, easeInOutSine);
+          else glide(next.y);
+        }
         return;
       }
       if (s > c.y + 4 && s <= c.end + 4) {
@@ -202,7 +210,10 @@ export function ChapterScroll() {
       // Between chapters (e.g. partway into About's pin): settle back on this one.
       if (s > c.end + 4) return glide(c.end);
       const prev = chapters[i - 1];
-      if (prev) glide(prev.end, c.id === "about" && prev.id === "hero" ? ABOUT_GLIDE_S : undefined);
+      if (prev) {
+        if (c.id === "about" && prev.id === "hero") glide(prev.end, ABOUT_GLIDE_S, easeInOutSine);
+        else glide(prev.end);
+      }
     };
 
     const onWheel = (e: WheelEvent) => {

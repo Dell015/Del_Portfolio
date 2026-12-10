@@ -95,7 +95,7 @@ export const AREAS: Area[] = [
   {
     slug: "systems",
     name: "Systems & dashboards",
-    pitch: "The side staff and owners log into: bookings, payments, check-ins and records.",
+    pitch: "The screens people use to run things: bookings, payments, check-ins, records, even a whole drive.",
     colorA: "#b45309",
     colorB: "#fbbf24",
     partColor: "#fde68a",
@@ -135,6 +135,14 @@ export const AREAS: Area[] = [
         tech: ["Next.js", "Supabase", "PostgreSQL"],
         stage: "Early beta",
         caseStudy: "tag-ai",
+      },
+      {
+        name: "Disk space dashboard",
+        from: "Rhizome",
+        summary:
+          "A Windows desktop app that shows what's filling a drive and which app owns it, explains each finding in plain words, and lets you act on it: removed files can be restored for 30 days, and apps are removed with their own uninstaller.",
+        tech: ["Tauri", "TypeScript", "Rust"],
+        stage: "Early development",
       },
       {
         name: "Company ERP",

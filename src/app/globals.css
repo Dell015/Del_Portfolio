@@ -320,3 +320,32 @@ p {
 @media (prefers-reduced-motion: reduce) {
   .gate-dot { animation: none; opacity: 0.4; }
 }
+
+/* Solar system arrow buttons: a soft breathing glow so they read as clickable.
+   Only opacity animates (cheap); reduced-motion users keep a steady glow. */
+.sys-arrow {
+  position: relative;
+}
+.sys-arrow::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  box-shadow: 0 0 14px 1px rgba(255, 255, 255, 0.3), inset 0 0 8px rgba(255, 255, 255, 0.14);
+  opacity: 0.55;
+  animation: sys-arrow-glow 2.6s ease-in-out infinite;
+}
+.sys-arrow:hover::after,
+.sys-arrow:focus-visible::after {
+  opacity: 1;
+  animation: none;
+}
+@keyframes sys-arrow-glow {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}

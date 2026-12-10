@@ -115,6 +115,15 @@ function Legend() {
   );
 }
 
+/** "fransiscos-coffee.vercel.app" from a full link, so visitors see where the button goes. */
+function hostOf(href: string) {
+  try {
+    return new URL(href).host.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
 /** The column's main link: a case study (client-side route), contact (hash link) or an outside site. */
 function CtaLink({
   cta,
@@ -313,7 +322,7 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
   const nextPart = () => onPart((selection.part + 1) % parts.length);
 
   const btn =
-    "pointer-events-auto inline-flex h-9 w-9 items-center justify-center border border-white/15 bg-[#0A0C0F]/85 text-white/80 transition-colors duration-200 hover:border-white/45 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+    "sys-arrow pointer-events-auto inline-flex h-9 w-9 items-center justify-center border border-white/30 bg-[#0A0C0F]/85 text-white transition-colors duration-200 hover:border-white/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
   const partTicks = (
     <div className="flex items-center gap-1.5" role="group" aria-label="Parts">
@@ -498,13 +507,32 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
         {cta && (
           <CtaLink
             cta={cta}
-            className="pointer-events-auto group mt-6 inline-flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.16em] text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+            className="pointer-events-auto group relative mt-6 inline-flex w-fit self-start items-stretch border border-[var(--cta)] bg-[color-mix(in_srgb,var(--cta)_14%,#0A0C0F)] font-[family-name:var(--font-mono)] uppercase text-white shadow-[0_0_20px_-8px_var(--cta)] transition-[background-color,box-shadow] duration-300 hover:bg-[color-mix(in_srgb,var(--cta)_26%,#0A0C0F)] hover:shadow-[0_0_32px_-6px_var(--cta)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+            style={{ "--cta": c0 } as React.CSSProperties}
           >
-            <span className="border-b pb-1" style={{ borderColor: c0 }}>
-              {cta.label}
+            {/* Corner ticks, like the page's own frame. */}
+            <span aria-hidden="true" className="pointer-events-none absolute -left-px -top-px h-2 w-2 border-l border-t border-white" />
+            <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -right-px h-2 w-2 border-b border-r border-white" />
+            {/* A soft light that sweeps across on hover. */}
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+              <span className="absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[420%]" />
             </span>
-            <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" style={{ color: c0 }}>
-              {cta.external ? "↗" : "→"}
+            <span className="relative flex flex-col justify-center gap-1 py-2.5 pl-4 pr-5">
+              <span className="text-[9px] tracking-[0.22em] text-white/50">
+                {cta.external ? "Open the project" : "Read more"}
+              </span>
+              <span className="text-[12px] tracking-[0.16em]">{cta.label}</span>
+              {cta.external && hostOf(cta.href) && (
+                <span className="text-[10px] normal-case tracking-[0.02em] text-white/55">{hostOf(cta.href)}</span>
+              )}
+            </span>
+            <span
+              aria-hidden="true"
+              className="relative flex w-11 items-center justify-center border-l border-[var(--cta)] bg-[color-mix(in_srgb,var(--cta)_30%,transparent)] text-[14px] transition-colors duration-300 group-hover:bg-[var(--cta)]"
+            >
+              <span className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
+                {cta.external ? "↗" : "→"}
+              </span>
             </span>
           </CtaLink>
         )}
@@ -610,8 +638,8 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
             {cta && (
               <CtaLink
                 cta={cta}
-                className="pointer-events-auto font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.16em] text-white underline decoration-1 underline-offset-4"
-                style={{ textDecorationColor: c0 }}
+                className="pointer-events-auto inline-flex items-center gap-2 border border-[var(--cta)] bg-[color-mix(in_srgb,var(--cta)_16%,transparent)] px-3 py-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.16em] text-white shadow-[0_0_14px_-6px_var(--cta)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+                style={{ "--cta": c0 } as React.CSSProperties}
               >
                 {cta.external ? cta.label : "Case study"} {cta.external ? "↗" : "→"}
               </CtaLink>
