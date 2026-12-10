@@ -14,6 +14,10 @@ interface Dot {
 /**
  * Slow drifting dust behind the Background timeline. Plain 2D canvas, paused while the
  * section is off screen, fewer dots on phones, and still when motion is reduced.
+ *
+ * The canvas is one screen tall and sticks to the viewport while its section scrolls
+ * by. Sized to the whole section (several screens), every frame cleared and redrew a
+ * huge bitmap that is mostly off screen, which is what dropped the frame rate.
  */
 export function DriftParticles({ className }: { className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -40,7 +44,9 @@ export function DriftParticles({ className }: { className?: string }) {
       canvas.width = Math.max(1, Math.round(w * dpr));
       canvas.height = Math.max(1, Math.round(h * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.round(Math.min(110, Math.max(24, (w * h) / (w < 700 ? 16000 : 14000))));
+      // About as many dots on screen as before: the old canvas spread its 110 over
+      // the whole (several screens tall) section.
+      const count = Math.round(Math.min(70, Math.max(20, (w * h) / (w < 700 ? 30000 : 28000))));
       dots = Array.from({ length: count }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
@@ -113,5 +119,9 @@ export function DriftParticles({ className }: { className?: string }) {
     };
   }, [reduced]);
 
-  return <canvas ref={ref} aria-hidden="true" className={className} />;
+  return (
+    <div aria-hidden="true" className={className}>
+      <canvas ref={ref} className="sticky top-0 block h-screen w-full" />
+    </div>
+  );
 }

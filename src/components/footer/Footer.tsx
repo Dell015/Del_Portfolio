@@ -89,7 +89,7 @@ export function Footer({ contactEnabled = false }: FooterProps) {
       ref={sectionRef}
       id="footer"
       data-snap-section=""
-      className="relative overflow-hidden px-6 pt-24 pb-16 md:pt-32 md:pb-20"
+      className="relative overflow-clip px-6 pt-24 pb-16 md:pt-32 md:pb-20"
     >
       {/* Gradient divider, marks the footer as a landing, not a continuation of
           the atmospheric section above it. */}
@@ -108,15 +108,15 @@ export function Footer({ contactEnabled = false }: FooterProps) {
         <>
           <motion.div
             aria-hidden="true"
-            className="pointer-events-none absolute -left-[10%] top-[18%] h-[26rem] w-[26rem] rounded-full blur-3xl"
-            style={{ background: "radial-gradient(circle, rgba(209,26,42,0.16), transparent 68%)" }}
+            className="pointer-events-none absolute -left-[10%] top-[18%] h-[30rem] w-[30rem] rounded-full"
+            style={{ background: "radial-gradient(circle, rgba(209,26,42,0.14), transparent 70%)" }}
             animate={{ x: [0, 90, 20, 0], y: [0, 50, 110, 0], scale: [1, 1.15, 0.95, 1] }}
             transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
           />
           <motion.div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-[8%] top-[42%] h-[22rem] w-[22rem] rounded-full blur-3xl"
-            style={{ background: "radial-gradient(circle, rgba(255,122,69,0.11), transparent 68%)" }}
+            className="pointer-events-none absolute -right-[8%] top-[42%] h-[26rem] w-[26rem] rounded-full"
+            style={{ background: "radial-gradient(circle, rgba(255,122,69,0.1), transparent 70%)" }}
             animate={{ x: [0, -80, -20, 0], y: [0, -70, 30, 0], scale: [1, 0.9, 1.12, 1] }}
             transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
           />

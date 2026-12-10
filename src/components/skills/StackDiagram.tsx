@@ -11,9 +11,11 @@ import {
   SiNextdotjs,
   SiPostgresql,
   SiReact,
+  SiRust,
   SiSqlite,
   SiSupabase,
   SiTailwindcss,
+  SiTauri,
   SiThreedotjs,
   SiTypescript,
   SiVercel,
@@ -42,6 +44,8 @@ const ICONS: Record<string, ReactNode> = {
   zustand: <TbAtom />,
   vitest: <SiVitest />,
   vercel: <SiVercel />,
+  rust: <SiRust />,
+  tauri: <SiTauri />,
   gemini: <SiGooglegemini />,
 };
 
@@ -197,7 +201,7 @@ export function StackDiagram() {
                 fill="none"
                 stroke={l.color}
                 strokeLinecap="round"
-                initial={{ pathLength: 0, opacity: 0 }}
+                initial={{ pathLength: 0, opacity: 0, strokeWidth: 1 }}
                 animate={{
                   pathLength: drawn ? 1 : 0,
                   opacity: !drawn ? 0 : lit ? (on ? 0.9 : 0.05) : 0.22,
@@ -224,7 +228,7 @@ export function StackDiagram() {
                 key={p.id}
                 ref={register(`p:${p.id}`)}
                 data-a={`p-${p.id}`}
-                className="relative flex items-stretch border bg-[#0d0e11]/90 backdrop-blur-sm transition-[border-color,opacity] duration-200"
+                className="relative flex items-stretch border bg-[#0d0e11]/90 transition-[border-color,opacity] duration-200"
                 style={{
                   borderColor: state === "on" ? p.color : "rgba(255,255,255,0.12)",
                   opacity: state === "off" ? 0.35 : 1,
