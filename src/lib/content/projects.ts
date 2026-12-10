@@ -42,7 +42,7 @@ const allProjects: Project[] = [
     description:
       "Hybrid fitness + civic intelligence platform combining adaptive running algorithms with crowdsourced urban sensing. Tracks physical activity, adapts via an AI coach named Ani, rewards consistency through an RPG progression system, and connects daily effort to real civic impact in the community.",
     role: "Lead Developer & Architect",
-    teamSize: "5 members + adviser",
+    teamSize: "4 members + adviser",
     status: "Thesis build · closest to launch",
     plain: "A running app that adapts to you and turns everyday exercise into reports that help your city.",
     techStack: [
@@ -110,21 +110,20 @@ const allProjects: Project[] = [
       challenge:
         "Designing cards and rules that work across very different groups while keeping everyone comfortable. Topics can be left out before the game, anyone can skip, and the 18+ deck sits behind an age check. Balancing fun with respect is harder than the technical work.",
       nextSteps:
-        "More friends playing real games and fixing what they find, sign-in emails from its own address, automatic payments, offline play and Filipino-language text.",
+        "More friends playing real games and fixing what they find, sign-in emails from its own address, automatic payments (the beta uses manual GCash and bank payments), fuller offline play and Filipino-language text.",
     },
   },
   {
     slug: "rhizome",
     name: "Rhizome",
-    building: true,
     platform: "desktop",
     cardVariant: "desktop",
     pitch: "See where your disk space goes, which app owns which files, and what's actually safe to clean up.",
     description:
-      "An open-source, Windows-first disk explorer and cleanup advisor (formerly DiskCleaner). It scans a drive, works out which app owns which files, finds what uninstalled apps left behind, spots duplicates and old downloads, and explains every finding in plain words. Removal is built but switched off while it's tested, so for now it is read-only.",
+      "An open-source, Windows-first disk space manager (formerly DiskCleaner). It scans a drive, works out which app owns which files, finds what uninstalled apps left behind, spots duplicates and old downloads, and explains every finding in plain words. Nothing changes unless you pick it and confirm it: removed files can be restored for 30 days, and apps are removed with their own uninstaller.",
     role: "Solo Developer",
     teamSize: "Solo project",
-    status: "Early development · read-only for now",
+    status: "Early development · v0.1",
     plain: "A Windows app that shows what's filling your disk and explains what's safe to remove.",
     techStack: ["Rust", "Tauri", "TypeScript", "Vite", "Sigma.js", "Graphology", "d3-force", "MCP", "Vitest"],
     identityGradient: ["#2EC4D6", "#9BE7F0"],

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { animate, motion, useMotionValue, useTransform, type MotionValue } from "framer-motion";
+import { FiFacebook, FiGithub, FiLinkedin, FiMail } from "react-icons/fi";
 import { contact } from "@/lib/content/site";
 import { CyclingText } from "@/components/hero/CyclingText";
 
@@ -68,15 +69,19 @@ export function ContactLinks({ className = "" }: { className?: string }) {
   return (
     <div className={`flex flex-wrap gap-2 ${className}`}>
       <a href="#footer" className={`${linkClass} !border-accent/60 !bg-accent/90 hover:!bg-text hover:!text-bg`}>
+        <FiMail className="h-3.5 w-3.5" aria-hidden="true" />
         Contact <span aria-hidden="true">→</span>
       </a>
       <a href={contact.github} target="_blank" rel="noopener noreferrer" className={linkClass}>
+        <FiGithub className="h-3.5 w-3.5" aria-hidden="true" />
         GitHub <span aria-hidden="true">↗</span>
       </a>
       <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" className={linkClass}>
+        <FiLinkedin className="h-3.5 w-3.5" aria-hidden="true" />
         LinkedIn <span aria-hidden="true">↗</span>
       </a>
       <a href={contact.facebook} target="_blank" rel="noopener noreferrer" className={linkClass}>
+        <FiFacebook className="h-3.5 w-3.5" aria-hidden="true" />
         Facebook <span aria-hidden="true">↗</span>
       </a>
     </div>

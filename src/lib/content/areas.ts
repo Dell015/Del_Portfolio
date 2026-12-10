@@ -73,29 +73,11 @@ export const AREAS: Area[] = [
     partColor: "#a8f5b6",
     parts: [
       {
-        name: "Running engine",
+        name: "Karela running app",
         from: "Karela",
         summary:
-          "Tracks every run from the phone's GPS and motion sensors and adapts to how your body is doing that day, instead of chasing one fixed plan.",
-        tech: ["React Native", "Expo", "react-native-maps", "Sensor fusion"],
-        stage: "Phase 1",
-        caseStudy: "karela",
-      },
-      {
-        name: "Adaptive ghost pacer",
-        from: "Karela",
-        summary:
-          "A pacing avatar that models how you tire, using effort decay curves and spatial interpolation, rather than replaying your best run.",
-        tech: ["TypeScript", "Effort decay curves", "Spatial interpolation"],
-        stage: "Phase 1",
-        caseStudy: "karela",
-      },
-      {
-        name: "Offline-first runs",
-        from: "Karela",
-        summary:
-          "Run data is written to the phone first and synced later, so it keeps working on low-end Android phones with prepaid data.",
-        tech: ["expo-sqlite", "Supabase Realtime"],
+          "Tracks every run from the phone's GPS and motion sensors, paces you with a ghost that models how you tire, and saves each run on the phone first so it works on low-end Android with prepaid data.",
+        tech: ["React Native", "Expo", "react-native-maps", "expo-sqlite", "Supabase"],
         stage: "Phase 1",
         caseStudy: "karela",
       },
@@ -146,6 +128,15 @@ export const AREAS: Area[] = [
         media: { shot: "/tagai/s-seats.webp" },
       },
       {
+        name: "Game admin tools",
+        from: "Tag.Ai",
+        summary:
+          "Admin screens to review suggested cards, confirm manual payments, handle player reports and read an audit log that can't be edited.",
+        tech: ["Next.js", "Supabase", "PostgreSQL"],
+        stage: "Early beta",
+        caseStudy: "tag-ai",
+      },
+      {
         name: "Company ERP",
         from: "Full-stack internship",
         summary:
@@ -163,6 +154,14 @@ export const AREAS: Area[] = [
     colorB: "#c4b5fd",
     partColor: "#ddd6fe",
     parts: [
+      {
+        name: "Disk scanner and cleanup rules",
+        from: "Rhizome",
+        summary:
+          "A Rust engine that scans a drive, works out which app owns which files, finds what uninstalled apps left behind and exact duplicates, and saves each scan to SQLite. Rules are plain files, and anything it isn't sure about is shown, never offered for removal.",
+        tech: ["Rust", "SQLite", "Tauri"],
+        stage: "Early development",
+      },
       {
         name: "Cheat-proof coin ledger",
         from: "Tag.Ai",
@@ -236,6 +235,14 @@ export const AREAS: Area[] = [
     colorB: "#67e8f9",
     partColor: "#a5f3fc",
     parts: [
+      {
+        name: "AI advisor for your disk",
+        from: "Rhizome",
+        summary:
+          "A read-only MCP server lets Claude or another AI app answer \"is this safe to delete?\" from your latest scan. Off until you switch it on, it shares only names, sizes and dates, and every question is logged.",
+        tech: ["MCP", "Rust"],
+        stage: "Early development",
+      },
       {
         name: "Ani, the AI coach",
         from: "Karela",

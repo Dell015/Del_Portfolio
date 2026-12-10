@@ -36,6 +36,42 @@ export interface Site {
 
 export const sites: Site[] = [
   {
+    slug: "franciscos-coffee",
+    title: "Francisco's Coffee House",
+    client: "Café, Tuguegarao City",
+    year: "2026",
+    kind: "Business site",
+    tag: "Concept",
+    summary:
+      "Concept site for a single café: a bicycle intro, the full menu with a printable menu card, the café itself, rewards and how to visit. Unconfirmed prices and hours say \"to confirm\".",
+    stack: ["Next.js", "TypeScript"],
+    url: "https://fransiscos-coffee.vercel.app",
+  },
+  {
+    slug: "black-bear",
+    title: "Black Bear Kitchen + Coffee",
+    client: "Café with seven branches, Isabela and Cagayan",
+    year: "2026",
+    kind: "Business site",
+    tag: "Concept",
+    summary:
+      "Concept site for a café chain: searchable menu, a map of the branches, a demo loyalty club and a demo owner workspace. Demo data only.",
+    stack: ["Next.js", "TypeScript", "GSAP", "MapLibre"],
+    url: "https://blackbear-site.vercel.app",
+  },
+  {
+    slug: "maximilian-hotel",
+    title: "The Maximilian Hotel",
+    client: "Hotel, Cauayan City",
+    year: "2026",
+    kind: "Business site",
+    tag: "Concept",
+    summary:
+      "Unofficial redesign prototype for a hotel: homepage, rooms and a mock booking flow, built to load fast on phones. Nothing is booked or sent.",
+    stack: ["Next.js", "TypeScript"],
+    url: "https://maximilian-hotel-preview.vercel.app",
+  },
+  {
     slug: "torre-de-jardin",
     title: "Torre de Jardin",
     client: "Villas, resort & event place, Naguilian, Isabela",

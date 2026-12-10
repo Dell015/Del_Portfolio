@@ -1,3 +1,6 @@
+import { projects } from "./projects";
+import { sites } from "./sites";
+
 export const site = {
   name: "Randel Serafica",
   identityStatement:
@@ -22,11 +25,15 @@ export const facts = [
   "Currently open to work",
 ] as const;
 
+/**
+ * The About numbers. Each one can be checked on the site: the first two are counted
+ * from the content files, so they update themselves when work is added.
+ */
 export const stats = [
-  { value: "4", label: "Products designed" },
+  { value: String(projects.length), label: "Apps in development" },
+  { value: String(sites.length), label: "Websites designed and built" },
   { value: "5", label: "People on my biggest team" },
   { value: "2", label: "Competition placements" },
-  { value: "3", label: "Layers I own" },
 ] as const;
 
 export const contact = {
@@ -63,7 +70,7 @@ export const resume = {
       },
       {
         label: "Projects",
-        lines: ["Karela · Team Lead, 5 members", "Tag.Ai · Next.js web game, solo"],
+        lines: ["Karela · Team Lead, 4 members", "Tag.Ai · Next.js web game, solo"],
       },
       {
         label: "Education",

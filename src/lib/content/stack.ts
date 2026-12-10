@@ -29,6 +29,7 @@ export interface Tech {
 export const TECH: Tech[] = [
   { id: "typescript", name: "TypeScript", category: "language" },
   { id: "sql", name: "SQL", category: "language" },
+  { id: "rust", name: "Rust", category: "language" },
 
   { id: "react", name: "React", category: "frontend" },
   { id: "nextjs", name: "Next.js", category: "frontend" },
@@ -49,6 +50,7 @@ export const TECH: Tech[] = [
   { id: "zustand", name: "Zustand", category: "tools" },
   { id: "vitest", name: "Vitest", category: "tools" },
   { id: "vercel", name: "Vercel", category: "tools" },
+  { id: "tauri", name: "Tauri", category: "tools" },
 
   { id: "gemini", name: "Gemini API", category: "ai" },
 ];
@@ -99,6 +101,13 @@ export const STACK_PROJECTS: StackProject[] = [
     href: "https://torre-de-hardin.vercel.app",
     external: true,
     tech: ["typescript", "nextjs", "gsap", "vercel"],
+  },
+  {
+    id: "rhizome",
+    name: "Rhizome",
+    kind: "Desktop app · solo",
+    color: "#2EC4D6",
+    tech: ["rust", "typescript", "sqlite", "tauri"],
   },
   {
     id: "portfolio",
