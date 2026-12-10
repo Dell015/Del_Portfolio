@@ -558,8 +558,9 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
                       opacity: active ? 1 : 0.6,
                     }}
                   />
-                  {/* With six planets the names only all fit on wide screens; otherwise just the selected one. */}
-                  <span className={active ? "" : "hidden xl:inline"}>{p.name}</span>
+                  {/* With seven planets every name only fits on very wide screens (it ran into the
+                      corner nav at 1440 px); otherwise just the selected one. */}
+                  <span className={active ? "" : "hidden min-[1680px]:inline"}>{p.name}</span>
                 </button>
               );
             })}

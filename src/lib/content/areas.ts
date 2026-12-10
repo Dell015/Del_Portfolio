@@ -172,18 +172,72 @@ export const AREAS: Area[] = [
         media: { shot: "/tagai/s-pot.webp" },
       },
       {
-        name: "Civic report clustering",
+        name: "Server-checked rewards",
         from: "Karela",
         summary:
-          "While you move, you can report problems around you. Nearby reports are clustered on a map so the community and local government can see what keeps coming up.",
-        tech: ["Supabase", "PostgreSQL + PostGIS", "ST_DWithin clustering"],
+          "XP, Gems, streaks and shop purchases are decided and paid by server functions, each purchase in one transaction, so the app can never give itself rewards.",
+        tech: ["Supabase", "PostgreSQL functions", "Row-level security"],
+        caseStudy: "karela",
+      },
+      {
+        name: "Squads, guilds and territory",
+        from: "Karela",
+        summary:
+          "Group play with its rules on the server: squads of 3 to 12, guilds of up to 10 squads, and monthly territory over city landmarks. For territory the phone sends only the km run inside each zone, never the route.",
+        tech: ["Supabase", "PostgreSQL", "Offline queue"],
         caseStudy: "karela",
       },
       {
         name: "Secured Supabase backend",
         from: "Karela",
-        summary: "The backend behind the app: row-level security, realtime updates and 15 SQL migrations.",
+        summary:
+          "The backend behind the app: row-level security on every table, realtime updates, more than 30 SQL migrations and over 100 SQL tests.",
         tech: ["Supabase", "PostgreSQL", "Row-level security"],
+        caseStudy: "karela",
+      },
+    ],
+  },
+  {
+    slug: "algorithms",
+    name: "Algorithms",
+    pitch: "Models built from scratch for my thesis: forecasting, clustering and filtering. Each one runs inside the app, not only on paper.",
+    colorA: "#475569",
+    colorB: "#cbd5e1",
+    partColor: "#f1f5f9",
+    parts: [
+      {
+        name: "AEDFM ghost pacer",
+        from: "Karela",
+        summary:
+          "The Adaptive Effort-Decay Forecasting Model learns your baseline pace, when you start to tire and how fast you slow down from your last 28 days of runs, then races you as a ghost that follows that curve instead of replaying your best run. It recalibrates after every run.",
+        tech: ["TypeScript", "Exponential decay model", "Log-linear fitting", "expo-sqlite"],
+        stage: "Thesis · RQ1",
+        caseStudy: "karela",
+      },
+      {
+        name: "Crowd-based Civic Engine",
+        from: "Karela",
+        summary:
+          "A civic report is verified only when 3 different people report the same kind of problem within 25 m and 72 hours (DBSCAN-inspired). Verified reports then lose confidence over time at a rate set per category, so stale ones fade unless someone confirms they're still there.",
+        tech: ["PostgreSQL + PostGIS", "ST_DWithin", "Exponential decay", "pg_cron"],
+        stage: "Thesis · RQ2",
+        caseStudy: "karela",
+      },
+      {
+        name: "Resonance System",
+        from: "Karela",
+        summary:
+          "Estimates your stamina during a run and holds back civic prompts while you're tired, then brings them back when you slow down to cool off. It uses a speed-based stamina estimate for now.",
+        tech: ["TypeScript"],
+        stage: "Thesis · RQ3",
+        caseStudy: "karela",
+      },
+      {
+        name: "GPS accuracy layer",
+        from: "Karela",
+        summary:
+          "A Kalman filter smooths each GPS fix by its reported accuracy. Jumps, standing jitter and faster-than-human speeds are thrown out, and distance stops counting in a vehicle or when the step counter shows you aren't on foot.",
+        tech: ["TypeScript", "Kalman filter", "expo-location", "expo-sensors"],
         caseStudy: "karela",
       },
     ],

@@ -53,7 +53,7 @@ export interface PlanetLayout {
   partCount: number;
 }
 
-const ANGLES = [0.55, 2.2, 3.75, 5.2, 1.35, 4.5];
+const ANGLES = [0.55, 2.2, 3.75, 5.2, 1.35, 4.5, 2.95];
 
 export const PLANETS: PlanetLayout[] = AREAS.map((a, i) => {
   const partCount = Math.max(1, a.parts.length);
