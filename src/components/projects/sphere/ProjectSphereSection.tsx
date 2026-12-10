@@ -40,8 +40,9 @@ export function ProjectSphereSection() {
         Projects
       </h2>
 
-      {/* Screen-reader / crawler list. Visually hidden; the visible links are below. */}
-      <ul className="sr-only">
+      {/* Screen-reader / crawler list. Hidden until a keyboard user tabs into it: then it
+          shows as a small panel, so the focused link is never invisible. */}
+      <ul className="sr-only focus-within:not-sr-only focus-within:fixed focus-within:left-10 focus-within:top-32 focus-within:z-[70] focus-within:max-w-sm focus-within:space-y-2 focus-within:border focus-within:border-border focus-within:bg-surface focus-within:p-4 focus-within:text-sm focus-within:text-text-muted [&_a]:text-text [&_a]:underline [&_a]:underline-offset-4 [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-accent">
         {projects.map((p) => (
           <li key={p.slug}>
             {hasCaseStudy(p) ? (

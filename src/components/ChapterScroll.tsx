@@ -42,6 +42,29 @@ function dialogOpen() {
   return !!document.querySelector('[aria-modal="true"], [role="dialog"][data-state="open"]');
 }
 
+/** Scrolls on its own (the All work list, the contribution graph): keys and wheel stay native there. */
+function inNativeScroller(t: EventTarget | null) {
+  return t instanceof Element && !!t.closest("textarea, [data-native-scroll], .overflow-x-auto");
+}
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+
+/** Keyboard-reachable elements inside `root`, in document order. */
+function focusables(root: ParentNode) {
+  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    (el) => el.tabIndex >= 0 && !el.closest("[inert]") && el.getClientRects().length > 0,
+  );
+}
+
+/** The solar system's controls, when they're on screen (they're inert otherwise). */
+function systemUi() {
+  const el = document.querySelector<HTMLElement>("[data-system-ui]");
+  return el && !el.inert ? el : null;
+}
+
+/** Chrome 151+ marks the inertia after a trackpad fling (WheelEvent.momentum). */
+type MaybeMomentum = WheelEvent & { momentum?: boolean };
+
 export function ChapterScroll() {
   const { containerRef } = useSnapScroll();
 
@@ -122,7 +145,9 @@ export function ChapterScroll() {
     const nudge = (to: number) => {
       pending = null;
       const lenis = getLenis();
-      if (lenis) lenis.scrollTo(to, { programmatic: false, force: true });
+      // Pass the smoothing explicitly: with `programmatic: false` Lenis uses no lerp and
+      // jumps straight to the target, which made every mouse-wheel notch feel clicky.
+      if (lenis) lenis.scrollTo(to, { programmatic: false, force: true, lerp: lenis.options.lerp });
       else container.scrollTop = to;
     };
 
@@ -187,8 +212,7 @@ export function ChapterScroll() {
         return;
       }
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // sideways strips keep working
-      const t = e.target;
-      if (t instanceof Element && t.closest("textarea, [data-native-scroll]")) return;
+      if (inNativeScroller(e.target)) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       // When the input happened, not when the page got round to it: on a busy frame,
@@ -200,14 +224,18 @@ export function ChapterScroll() {
       if (delta === 0) return;
       // Small deltas still scroll inside a tall section (smooth on a touchpad), but only a
       // real movement may move on to the next chapter, and only once per gesture.
-      const fresh = armed && Math.abs(delta) >= MIN_DELTA;
+      // Where the browser says so (Chrome 151+), momentum never starts a transition.
+      const momentum = (e as MaybeMomentum).momentum === true;
+      const fresh = armed && !momentum && Math.abs(delta) >= MIN_DELTA;
       if (fresh) armed = false;
       step(delta > 0 ? 1 : -1, Math.abs(delta), fresh);
     };
 
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab") return bridgeTab(e);
       if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target) || dialogOpen()) return;
       if (heldBySystem()) return;
+      if (e.key.startsWith("Arrow") && inNativeScroller(e.target)) return; // let that list scroll
       const vh = container.clientHeight;
       const onControl = e.target instanceof HTMLElement && /^(BUTTON|A|SUMMARY)$/.test(e.target.tagName);
       let dir: 1 | -1 | 0 = 0;
@@ -235,14 +263,16 @@ export function ChapterScroll() {
     // Touch screens on desktop-sized displays: a swipe is one step.
     let touchY = 0;
     let touchStart = 0;
+    let pinching = false;
     const onTouchStart = (e: TouchEvent) => {
+      pinching = e.touches.length > 1;
       touchY = e.touches[0]?.clientY ?? 0;
       touchStart = touchY;
     };
     const onTouchMove = (e: TouchEvent) => {
-      if (heldBySystem()) return;
-      const t = e.target;
-      if (t instanceof Element && t.closest("textarea, [data-native-scroll]")) return;
+      if (e.touches.length > 1) pinching = true;
+      if (pinching || heldBySystem()) return; // two fingers: pinch-zoom stays native
+      if (inNativeScroller(e.target)) return;
       if (e.cancelable) e.preventDefault();
       e.stopImmediatePropagation();
       const y = e.touches[0]?.clientY ?? touchY;
@@ -252,9 +282,70 @@ export function ChapterScroll() {
       if (Math.abs(dy) > 0) step(dy > 0 ? 1 : -1, Math.abs(dy), false);
     };
     const onTouchEnd = () => {
-      if (heldBySystem()) return;
+      if (pinching || heldBySystem()) return;
       const dy = touchStart - touchY;
       if (Math.abs(dy) > 50) step(dy > 0 ? 1 : -1, 0, true);
+    };
+
+    /**
+     * Keyboard focus moving somewhere off screen (Tab, Shift+Tab, a skip link) brings the
+     * page along, and counts as the site's own navigation so the solar system lets go.
+     * Without this the lock pulled the page back and every later link was focused off
+     * screen. Mouse clicks focus things that are already visible, so they do nothing here.
+     */
+    const NAV_CLEARANCE = 110; // keep the focused element clear of the corner nav
+    const onFocusIn = (e: FocusEvent) => {
+      const t = e.target;
+      if (!(t instanceof HTMLElement) || !container.contains(t) || t.closest("[data-system-ui]")) return;
+      const section = t.closest<HTMLElement>("#hero, #about, #projects, #skills, #background, #resume, #footer");
+      if (!section) return;
+      const vh = container.clientHeight;
+      const cTop = container.getBoundingClientRect().top;
+      const r = t.getBoundingClientRect();
+      const onScreen = r.top - cTop >= NAV_CLEARANCE && r.bottom - cTop <= vh - NAV_CLEARANCE * 0.5;
+      const chapters = measureChapters(container);
+      const c = chapters.find((ch) => ch.id === section.id) ?? null;
+      if (!c) return;
+      const here = current(chapters, container.scrollTop);
+      if (onScreen && chapters[here]?.id === c.id && !heldBySystem()) return;
+      const elTop = r.top - cTop + container.scrollTop;
+      const y = c.end > c.y ? Math.max(c.y, Math.min(c.end, elTop - vh * 0.35)) : c.y;
+      navTransit.until = performance.now() + 2000; // set now, before the lock can pull back
+      glideEnd = 0;
+      glide(y, 0.7);
+    };
+
+    /**
+     * The solar system's controls sit at the end of the page in the DOM, so Tab would
+     * skip them. While they're on screen, Tab goes Projects -> controls -> Skills, and
+     * Shift+Tab walks back the same way.
+     */
+    const bridgeTab = (e: KeyboardEvent) => {
+      const ui = systemUi();
+      const projects = document.getElementById("projects");
+      if (!ui || !projects) return;
+      const controls = focusables(ui);
+      if (!controls.length) return;
+      const active = document.activeElement as HTMLElement | null;
+      const page = focusables(document).filter((el) => !ui.contains(el));
+      const inProjects = page.filter((el) => projects.contains(el));
+      const after = page.find((el) => projects.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING && !projects.contains(el));
+      const beforeOrIn = page.filter((el) => projects.contains(el) || el.compareDocumentPosition(projects) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const move = (el: HTMLElement | undefined) => {
+        if (!el) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        el.focus();
+      };
+      const inUi = !!active && ui.contains(active);
+      if (!e.shiftKey) {
+        if (inUi && active === controls[controls.length - 1]) return move(after);
+        const lastBefore = inProjects[inProjects.length - 1] ?? beforeOrIn[beforeOrIn.length - 1];
+        if (!inUi && active && active === lastBefore) return move(controls[0]);
+      } else {
+        if (inUi && active === controls[0]) return move(inProjects[inProjects.length - 1] ?? beforeOrIn[beforeOrIn.length - 1]);
+        if (!inUi && active && active === after) return move(controls[controls.length - 1]);
+      }
     };
 
     // Crossing the black hole's collapse sets off the burst, which holds the page while
@@ -282,6 +373,7 @@ export function ChapterScroll() {
     // (the solar system lock, Lenis), so one place decides what a gesture does.
     window.addEventListener("wheel", onWheel, { passive: false, capture: true });
     window.addEventListener("keydown", onKey, { capture: true });
+    container.addEventListener("focusin", onFocusIn);
     window.addEventListener("touchstart", onTouchStart, { passive: true, capture: true });
     window.addEventListener("touchmove", onTouchMove, { passive: false, capture: true });
     window.addEventListener("touchend", onTouchEnd, { passive: true, capture: true });
@@ -290,6 +382,7 @@ export function ChapterScroll() {
       window.clearTimeout(resume);
       window.removeEventListener("wheel", onWheel, { capture: true });
       window.removeEventListener("keydown", onKey, { capture: true });
+      container.removeEventListener("focusin", onFocusIn);
       window.removeEventListener("touchstart", onTouchStart, { capture: true });
       window.removeEventListener("touchmove", onTouchMove, { capture: true });
       window.removeEventListener("touchend", onTouchEnd, { capture: true });
