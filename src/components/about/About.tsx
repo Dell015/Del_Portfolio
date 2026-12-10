@@ -57,8 +57,8 @@ const HISTORY = [
   },
   {
     tag: "lead",
-    text: "Team lead in startup competitions and on my thesis, a team of 5.",
-    short: "Team lead: competitions and thesis (team of 5).",
+    text: "Team lead in startup competitions and on my thesis, a team of 4.",
+    short: "Team lead: competitions and thesis (team of 4).",
   },
   {
     tag: "place",
@@ -245,7 +245,8 @@ function Editorial({ p, narrow, short }: { p: MotionValue<number>; narrow: boole
           <Timeline p={p} at={T.steps} />
         </div>
       )}
-      <dl className={`grid ${narrow ? "mt-6 grid-cols-4 gap-3" : "mt-10 grid-cols-4 gap-8"} max-w-[40rem]`}>
+      {/* On short screens the stats row goes, so the prompt below clears the corner nav. */}
+      <dl className={`grid ${narrow ? "mt-6 grid-cols-4 gap-3" : "mt-10 grid-cols-4 gap-8 [@media(max-height:820px)]:hidden"} max-w-[40rem]`}>
         {stats.map((s, i) => (
           <Stat key={s.label} p={p} at={T.stats + i * 0.008} value={s.value} label={s.label} />
         ))}
@@ -255,7 +256,8 @@ function Editorial({ p, narrow, short }: { p: MotionValue<number>; narrow: boole
 }
 
 function PinnedPrompt({ p, typing, onRun }: { p: MotionValue<number>; typing: string | null; onRun: () => void }) {
-  const at = (v: number) => Math.round(clamp01((v - 0.85) / 0.03) * PROMPT.question.length);
+  // Fully typed by p = 0.86, before the chapter scroll rests at 0.87 (see lib/scroll/chapters.ts).
+  const at = (v: number) => Math.round(clamp01((v - 0.83) / 0.03) * PROMPT.question.length);
   const [count, setCount] = useState(() => at(p.get()));
   useMotionValueEvent(p, "change", (v) => {
     const c = at(v);
@@ -568,7 +570,7 @@ function PinnedAbout() {
           style={{ opacity: winOpacity, x: winX, y: winY }}
         >
           <Editorial p={p} narrow={narrow} short={short} />
-          <Beat p={p} at={0.84} className="mt-auto">
+          <Beat p={p} at={0.82} className="mt-auto">
             <PinnedPrompt p={p} typing={typing} onRun={run} />
           </Beat>
         </motion.div>

@@ -100,6 +100,34 @@ export function setSequencePinned(v: boolean) {
   _pinned = v;
   _ignitePending = false;
 }
+/**
+ * The "Things I've built" title: shown from the moment the hole bursts, so it fills the
+ * gap between the black hole and the planets. Armed only by a real burst (not by jumping
+ * past it or by coming back up), and disarmed once the page reaches the planets.
+ */
+let _title = 0;
+let _titleArmed = false;
+const _titleListeners = new Set<() => void>();
+function setTitle(v: number) {
+  if (v === _title) return;
+  _title = v;
+  _titleListeners.forEach((cb) => cb());
+}
+export function getBurstTitle() {
+  return _title;
+}
+export function subscribeBurstTitle(cb: () => void) {
+  _titleListeners.add(cb);
+  return () => {
+    _titleListeners.delete(cb);
+  };
+}
+/** The page has reached the planets: the title is done until the next burst. */
+export function disarmBurstTitle() {
+  _titleArmed = false;
+  setTitle(0);
+}
+
 /** Null until the hero reveal finishes, which is when the sequence can start. */
 let _controls: { ignite: (skipBurst: boolean) => void; reset: () => void } | null = null;
 /**
@@ -146,6 +174,7 @@ export function useVirtualScroll(enabled: boolean = true): VirtualScrollState {
   const applyPhases = useCallback((px: number) => {
     virtualPx.current = px;
     const phases = derivePhases(px);
+    if (_titleArmed) setTitle(clamp01((phases.explode - 0.1) / 0.4));
     gatherRef.current = phases.gather;
     condenseRef.current = phases.condense;
     ringCompressRef.current = phases.ringCompress;
@@ -172,6 +201,7 @@ export function useVirtualScroll(enabled: boolean = true): VirtualScrollState {
           return;
         }
         isLocked.current = true;
+        _titleArmed = true;
         applyPhases(HOLE_START_PX);
         startBloom();
         autoplay.current = true;
@@ -179,6 +209,7 @@ export function useVirtualScroll(enabled: boolean = true): VirtualScrollState {
         lockScroll();
       },
       reset: () => {
+        disarmBurstTitle();
         if (isLocked.current || !sequenceComplete.current) return;
         sequenceComplete.current = false;
         hasEnteredZone.current = false;

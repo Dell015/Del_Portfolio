@@ -199,10 +199,14 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    const linked = resolveHash(window.location.hash.slice(1));
+    // Reloading always starts at the top with the intro, even if the address still has a
+    // "#resume" from an earlier nav click. Opening a shared "/#skills" link still lands there.
+    const navEntry = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    const reloaded = initialLoad && navEntry?.type === "reload";
+    const linked = reloaded ? null : resolveHash(window.location.hash.slice(1));
     if ((initialLoad || !window.__leftHome) && !linked) {
-      // A real load or reload with no section in the URL: drop any stray "#hash"
-      // (e.g. "#hero") so the page starts at the very top.
+      // A reload, or a load with no section in the URL: drop the "#hash"
+      // so the page starts at the very top.
       if (window.location.hash) {
         window.history.replaceState(null, "", window.location.pathname + window.location.search);
       }

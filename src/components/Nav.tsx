@@ -30,6 +30,8 @@ const CONTACT_LINK = { label: "Contact", href: "/#footer" } as const;
 
 /** Section IDs in page order. */
 const SECTION_IDS = ["hero", "about", "projects", "skills", "background", "resume", "footer"] as const;
+/** Sections with plain text that scrolls under the top corners (desktop gets a dark band there). */
+const READING_SECTIONS = new Set(["skills", "background", "resume", "footer"]);
 
 const mono = "font-[family-name:var(--font-mono)]";
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent";
@@ -117,6 +119,16 @@ export function Nav() {
           aria-hidden="true"
           className="absolute inset-x-0 top-0 h-[4.25rem] md:hidden"
           style={{ background: "linear-gradient(to bottom, rgba(13,14,17,0.96) 0%, rgba(13,14,17,0.85) 60%, rgba(13,14,17,0) 100%)" }}
+        />
+        {/* Desktop: the same band, but only in the reading sections, where text scrolls under the
+            corners. The 3D scenes (hero, About, projects) keep a clean top edge. */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 hidden h-[7.5rem] transition-opacity duration-500 md:block"
+          style={{
+            opacity: pathname === "/" && READING_SECTIONS.has(activeSection) ? 1 : 0,
+            background: "linear-gradient(to bottom, rgba(13,14,17,0.97) 0%, rgba(13,14,17,0.88) 55%, rgba(13,14,17,0) 100%)",
+          }}
         />
 
         {/* ── top-left: name ── */}

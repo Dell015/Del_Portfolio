@@ -1,7 +1,13 @@
 "use client";
 
+import { useEffect, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { useSnapScroll } from "@/components/SmoothScroll";
 import { projects, hasCaseStudy } from "@/lib/content/projects";
+import { disarmBurstTitle, getBurstTitle, subscribeBurstTitle } from "@/lib/hooks/useVirtualScroll";
+import { useIsClient } from "@/lib/hooks/useIsClient";
+
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
 /**
  * ProjectSphereSection, scroll spacer that drives the project solar system.
@@ -14,12 +20,14 @@ import { projects, hasCaseStudy } from "@/lib/content/projects";
 export function ProjectSphereSection() {
   const { scrollProgress } = useSnapScroll();
 
-  // Heading shows during the gather phase, after About has fully exited.
-  const headingOpacity =
-    scrollProgress > 2.1 && scrollProgress < 2.8
-      ? Math.min(1, (scrollProgress - 2.1) / 0.2) *
-        Math.max(0, 1 - (scrollProgress - 2.5) / 0.3)
-      : 0;
+  const isClient = useIsClient();
+  // The title comes in as the black hole bursts (the page is held still then) and fades
+  // out while the page carries on down to the planets.
+  const burst = useSyncExternalStore(subscribeBurstTitle, getBurstTitle, () => 0);
+  const headingOpacity = burst * (1 - clamp01((scrollProgress - 2.4) / 0.5));
+  useEffect(() => {
+    if (scrollProgress > 2.95) disarmBurstTitle();
+  }, [scrollProgress]);
 
 
   return (
@@ -53,22 +61,26 @@ export function ProjectSphereSection() {
       <div className="relative h-[300vh]">
         {/* Where the system parks (and where "Back to projects" lands). 200vh is the last spot where the sticky screen still fills the viewport, so the next section can't peek in. */}
         <div id="projects-sphere" aria-hidden="true" className="absolute top-[200vh] h-0 w-0" />
-        <div className="pointer-events-none sticky top-0 h-screen w-full">
+        <div className="pointer-events-none sticky top-0 h-screen w-full" />
+      </div>
+
+      {/* Drawn over the whole screen: when the hole bursts, this section isn't on screen yet. */}
+      {isClient &&
+        createPortal(
           <div
             aria-hidden="true"
-            className="absolute inset-0 z-10 flex flex-col items-center justify-center"
-            style={{ opacity: headingOpacity }}
+            className="pointer-events-none fixed inset-0 z-[15] flex flex-col items-center justify-center"
+            style={{ opacity: headingOpacity, visibility: headingOpacity > 0 ? "visible" : "hidden" }}
           >
             <p className="mb-4 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.18em] text-accent">
               Projects
             </p>
-            <h2 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-text md:text-5xl lg:text-6xl">
+            <p className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-text md:text-5xl lg:text-6xl">
               Things I&apos;ve <span className="text-accent">built.</span>
-            </h2>
-          </div>
-
-        </div>
-      </div>
+            </p>
+          </div>,
+          document.body,
+        )}
     </section>
   );
 }

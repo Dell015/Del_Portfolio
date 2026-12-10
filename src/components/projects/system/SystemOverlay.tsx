@@ -165,7 +165,7 @@ function AllWork({ selectedArea, onPick }: { selectedArea: number; onPick: (area
   return (
     <div
       data-native-scroll=""
-      className="pointer-events-auto mt-6 max-h-[46vh] overflow-y-auto border-t border-dashed border-white/15 pr-2 pt-4 [scrollbar-width:thin]"
+      className="pointer-events-auto mt-6 max-h-[46vh] min-h-0 overflow-y-auto border-t border-dashed border-white/15 pr-2 pt-4 [scrollbar-width:thin]"
     >
       <ul className="space-y-4">
         {AREAS.map((a, i) => {
@@ -449,7 +449,9 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
       </AnimatePresence>
 
       {/* ── Desktop: text column ─────────────────────────────────────────── */}
-      <div className="absolute left-10 top-1/2 hidden w-[23rem] -translate-y-1/2 lg:block xl:left-16">
+      {/* Kept between the top bar and the section index in the bottom-left corner, so a
+          long list scrolls inside its own box instead of running under the index. */}
+      <div className="absolute bottom-[11rem] left-10 top-[7rem] hidden w-[23rem] flex-col justify-center lg:flex xl:left-16">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={bodyKey}
