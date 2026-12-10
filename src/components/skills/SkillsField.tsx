@@ -7,6 +7,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { DotField } from "@/components/effects/DotField";
 import { ALSO_USED, STACK_CATEGORIES, TECH } from "@/lib/content/stack";
 import { StackDiagram } from "./StackDiagram";
+import { ALSO_USED_ICONS } from "./techIcons";
 import { SiGithub } from "react-icons/si";
 
 const GITHUB_USERNAME = "Dell015";
@@ -52,13 +53,28 @@ export function SkillsField() {
         </div>
 
         <Reveal>
-          <div className="mt-10 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-2 border-t border-border pt-6">
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 border-t border-border pt-6">
             <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.18em] text-text-muted">Also worked with</span>
-            {ALSO_USED.map((name) => (
-              <span key={name} className="font-[family-name:var(--font-mono)] text-xs text-text/75">
-                {name}
-              </span>
-            ))}
+            <ul className="flex flex-wrap items-center justify-center gap-2">
+              {ALSO_USED.map((name) => (
+                <li key={name} className="group relative">
+                  {/* The logo, with its name shown on hover (and always there for screen readers). */}
+                  <span
+                    tabIndex={0}
+                    className="flex h-10 w-10 items-center justify-center border border-border bg-surface/60 text-[18px] text-text/70 transition-colors duration-200 hover:border-white/40 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent group-focus-within:text-white"
+                  >
+                    <span aria-hidden="true">{ALSO_USED_ICONS[name]}</span>
+                    <span className="sr-only">{name}</span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-1/2 top-full z-20 mt-2 -translate-x-1/2 whitespace-nowrap border border-border bg-[#0d0e11] px-2 py-1 font-[family-name:var(--font-mono)] text-[11px] text-text/85 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+                  >
+                    {name}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         </Reveal>
       </div>

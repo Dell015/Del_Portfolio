@@ -16,7 +16,7 @@ import { HeroDots } from "./HeroDots";
 import { WorkPlanet } from "./WorkPlanet";
 import { BlackHole } from "./BlackHole";
 import { ALL_PIECES, PartLink } from "./WorkPieces";
-import { TECH_ICONS } from "@/components/skills/techIcons";
+import { ALSO_USED_ICONS, TECH_ICONS } from "@/components/skills/techIcons";
 import { CountUp, ScrollProgress, Starfield } from "./Ambient";
 import { clamp01, prefersReducedMotion } from "./fx";
 import { site, bio, contact, resume, footer, facts, stats } from "@/lib/content/site";
@@ -468,7 +468,16 @@ function Skills() {
                 +
               </span>
             </summary>
-            <p className={`mt-3 ${mono} text-[12px] leading-relaxed text-white/55`}>{ALSO_USED.join(" · ")}</p>
+            <ul className="mt-4 grid grid-cols-3 gap-2">
+              {ALSO_USED.map((name) => (
+                <li key={name} className="flex flex-col items-center gap-2 border border-white/10 bg-[#111316]/90 px-2 py-3.5 text-center">
+                  <span aria-hidden="true" className="text-[20px] text-white/75">
+                    {ALSO_USED_ICONS[name]}
+                  </span>
+                  <span className="text-[12px] leading-tight text-white/70">{name}</span>
+                </li>
+              ))}
+            </ul>
           </details>
         </Reveal>
       </div>
