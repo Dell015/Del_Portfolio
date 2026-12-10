@@ -1,0 +1,163 @@
+/*
+ * Phone page details. Every animation here moves (transform) or fades (opacity) only,
+ * which phones run on the GPU without repainting. Reduced motion is handled by the
+ * global rule in globals.css, which stops all CSS animations.
+ */
+
+/* ── Starfield ───────────────────────────────────────────────────────────── */
+.mobile-stars {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.mobile-stars > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  border-radius: 9999px;
+}
+.mobile-stars--far {
+  animation: m-drift 260s linear infinite;
+}
+.mobile-stars--near {
+  animation:
+    m-drift 150s linear infinite,
+    m-twinkle 5s ease-in-out infinite alternate;
+}
+@keyframes m-drift {
+  to {
+    transform: translateY(-900px);
+  }
+}
+@keyframes m-twinkle {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── Hero ────────────────────────────────────────────────────────────────── */
+.m-hero-dots {
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 98%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 98%);
+  touch-action: pan-y;
+}
+/* ── Buttons and cards: a small press when tapped ─────────────────────────── */
+.m-press {
+  transition: transform 160ms ease;
+}
+.m-press:active {
+  transform: scale(0.97);
+}
+
+/* Glowing arrow buttons, the same breathing glow as the desktop arrows. */
+.m-glow {
+  position: relative;
+}
+.m-glow::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  box-shadow: 0 0 16px 1px var(--glow, rgba(209, 26, 42, 0.55));
+  opacity: 0.5;
+  animation: sys-arrow-glow 2.6s ease-in-out infinite;
+}
+
+/* Light sweeping across a card or button every few seconds. */
+.m-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.m-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -40%;
+  width: 35%;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  transform: translateX(0) skewX(-14deg);
+  animation: m-sheen 6s ease-in-out infinite;
+  z-index: 1;
+}
+@keyframes m-sheen {
+  0%,
+  70% {
+    transform: translateX(0) skewX(-14deg);
+  }
+  100% {
+    transform: translateX(460%) skewX(-14deg);
+  }
+}
+
+/* ── Background: the timeline draws itself ────────────────────────────────── */
+.m-track-fill {
+  transform-origin: top;
+  transform: scaleY(0);
+}
+.m-track-dot {
+  transition:
+    transform 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 300ms ease;
+  transform: scale(0.6);
+  opacity: 0.45;
+}
+[data-lit] > .m-track-dot {
+  transform: scale(1);
+  opacity: 1;
+}
+.m-track-dot::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 9999px;
+  box-shadow: 0 0 12px 2px rgba(209, 26, 42, 0.7);
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+[data-lit] > .m-track-dot::after {
+  opacity: 1;
+}
+
+/* ── Resume: the card floats ──────────────────────────────────────────────── */
+.m-float {
+  animation: m-float 6s ease-in-out infinite;
+}
+@keyframes m-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-0.4deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(0.4deg);
+  }
+}
+
+/* The dot portrait breathes slowly once settled: the whole canvas, so nothing is redrawn. */
+.m-portrait-breathe {
+  animation: m-portrait 9s ease-in-out infinite;
+}
+@keyframes m-portrait {
+  0%,
+  100% {
+    transform: scale(1) translateY(0);
+  }
+  50% {
+    transform: scale(1.015) translateY(-3px);
+  }
+}
+
+/* The little arrows in the closing note: a dash that keeps flowing forward. */
+.m-note-flow {
+  stroke-dasharray: 3 2;
+  animation: m-note-flow 1.2s linear infinite;
+}
+@keyframes m-note-flow {
+  to {
+    stroke-dashoffset: -5;
+  }
+}
