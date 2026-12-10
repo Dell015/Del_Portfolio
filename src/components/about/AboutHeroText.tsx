@@ -4,7 +4,7 @@ import { motion, useMotionValue, useTransform, type MotionValue } from "framer-m
 import Image from "next/image";
 import { useEffect } from "react";
 import { bio } from "@/lib/content/site";
-import { useSnapScroll } from "@/components/SmoothScroll";
+import { useScrollProgress, useSnapScroll } from "@/components/SmoothScroll";
 import {
   BottomLeftPanel,
   ContactLinks,
@@ -105,7 +105,9 @@ function FlashSweep({ scrollMV, start, end, direction = "ltr" }: { scrollMV: Mot
 }
 
 export function AboutHeroText({ visible, onPhotoVisible }: AboutHeroTextProps) {
-  const { scrollProgress, containerRef } = useSnapScroll();
+  const { containerRef } = useSnapScroll();
+  // Every animation here ends by 1 (About's top), so stop re-rendering past it.
+  const scrollProgress = useScrollProgress(1.05);
 
   // Motion values driven by scroll progress
   const scrollMV = useMotionValue(0);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useEffect, useCallback, useState } from "react";
-import { useSnapScroll } from "@/components/SmoothScroll";
+import { useScrollProgress, useSnapScroll } from "@/components/SmoothScroll";
 import { resetBloom, startBloom } from "@/lib/swirl";
 
 // ─── Phase Budgets (px of virtual scroll per phase) ─────────────────────────
@@ -151,7 +151,9 @@ export function resetSequence() {
 }
 
 export function useVirtualScroll(enabled: boolean = true): VirtualScrollState {
-  const { scrollProgress, lockScroll, unlockScroll } = useSnapScroll();
+  const { lockScroll, unlockScroll } = useSnapScroll();
+  // Only compared against LOCK_TRIGGER, so values past 3.5 change nothing.
+  const scrollProgress = useScrollProgress(3.5);
 
   const virtualPx = useRef(0);
   const gatherRef = useRef(0);

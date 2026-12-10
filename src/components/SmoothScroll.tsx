@@ -95,8 +95,6 @@ function virtualPage(raw: number, viewportHeight: number) {
   return raw - extra;
 }
 
-function getScrollProgress() { return _scrollProgress; }
-function getCurrentPage() { return _currentPage; }
 
 function notifyScrollListeners() {
   _listeners.forEach((cb) => cb());
@@ -115,12 +113,24 @@ const ScrollContext = createContext<ScrollContextValue>({
   containerRef: { current: null },
 });
 
-export function useSnapScroll() {
-  // Subscribe to the external store for scroll values, no setState on every scroll
-  const scrollProgress = useSyncExternalStore(subscribeScroll, getScrollProgress, getScrollProgress);
-  const currentPage = useSyncExternalStore(subscribeScroll, getCurrentPage, getCurrentPage);
-  const ctx = useContext(ScrollContext);
-  return { ...ctx, scrollProgress, currentPage };
+/**
+ * The scroll container and scroll controls. Does NOT re-render on scroll: most callers
+ * only need `containerRef`, and re-rendering them (About, the footer, the nav...) on
+ * every scroll frame was the main cause of dropped frames. Use `useScrollProgress`
+ * for the live value.
+ */
+export function useSnapScroll(): Omit<ScrollContextValue, "scrollProgress" | "currentPage"> {
+  return useContext(ScrollContext);
+}
+
+/**
+ * Live scroll progress in pages (0 = hero top). Re-renders the caller as it changes,
+ * but only up to `max`: past it the value stays at `max`, so a component that only
+ * cares about the top of the page stops re-rendering once the visitor is further down.
+ */
+export function useScrollProgress(max = Infinity) {
+  const get = useCallback(() => Math.min(_scrollProgress, max), [max]);
+  return useSyncExternalStore(subscribeScroll, get, get);
 }
 
 /**

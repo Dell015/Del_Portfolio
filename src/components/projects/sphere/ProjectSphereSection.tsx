@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { useSnapScroll } from "@/components/SmoothScroll";
+import { useScrollProgress } from "@/components/SmoothScroll";
 import { projects, hasCaseStudy } from "@/lib/content/projects";
 import { disarmBurstTitle, getBurstTitle, subscribeBurstTitle } from "@/lib/hooks/useVirtualScroll";
 import { useIsClient } from "@/lib/hooks/useIsClient";
@@ -18,7 +18,8 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
  * screen readers and crawlers, not only through the 3D planets.
  */
 export function ProjectSphereSection() {
-  const { scrollProgress } = useSnapScroll();
+  // Capped at 3: the title is gone for good by 2.95, so nothing changes past it.
+  const scrollProgress = useScrollProgress(3);
 
   const isClient = useIsClient();
   // The title comes in as the black hole bursts (the page is held still then) and fades

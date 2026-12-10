@@ -7,9 +7,12 @@ import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
 import type { PointCloud } from "@/lib/particles/sampleImageToPoints";
 import { curlNoiseGLSL } from "@/lib/particles/curlNoise";
-import { navTransit, useSnapScroll } from "@/components/SmoothScroll";
+import { navTransit, useScrollProgress, useSnapScroll } from "@/components/SmoothScroll";
 import { chapterAt } from "@/lib/scroll/chapters";
 import { useVirtualScroll, LOCK_TRIGGER } from "@/lib/hooks/useVirtualScroll";
+
+/** Past this the sphere phases are all settled (see SPHERE_FORM below), so scroll changes don't matter. */
+const SCROLL_CAP = LOCK_TRIGGER + 1.7;
 import { BackdropParticles } from "./BackdropParticles";
 import { bloomValue, makeSwirlUniforms, swirlGlsl, syncSwirl } from "@/lib/swirl";
 import { DEFAULT_SPHERE_SETTINGS, type SphereSettings } from "@/lib/sphere/settings";
@@ -739,7 +742,9 @@ export function HeroParticleCanvas({
   const [frozen, setFrozen] = useState(false);
   const frozenRef = useRef(false);
 
-  const { scrollProgress, containerRef } = useSnapScroll();
+  const { containerRef } = useSnapScroll();
+  // Every phase below is settled by LOCK_TRIGGER + 1.5, so stop re-rendering past it.
+  const scrollProgress = useScrollProgress(SCROLL_CAP);
 
   // Explorable once the system has formed (post-lock)
   const [sphereInteractive, setSphereInteractive] = useState(false);
