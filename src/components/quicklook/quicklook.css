@@ -125,3 +125,7 @@
     opacity: 0;
   }
 }
+
+/* Desktop gets the full experience: keep the light page hidden until it takes over
+   (set by the inline script in app/layout.tsx, then by HomeView). */
+html[data-view="full"] .light-page { visibility: hidden; }

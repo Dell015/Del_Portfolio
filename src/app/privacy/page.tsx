@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-const UPDATED = "November 2026";
+const UPDATED = "December 2026";
 
 const mono = "font-[family-name:var(--font-mono)]";
 
@@ -60,8 +60,8 @@ export default function PrivacyPage() {
         </Block>
         <Block n="03" title="Your browser">
           <p>
-            Two small settings are stored in your own browser, never sent to me: which view you picked (the full
-            experience or the Quick Look) and, for this tab only, which planet you last looked at.
+            One small setting is stored in your own browser, for this tab only, and never sent to me: which planet
+            you last looked at in the project system.
           </p>
         </Block>
         <Block n="04" title="Your rights">

@@ -5,8 +5,8 @@ import { motion, useAnimationControls } from "framer-motion";
 import { useModeStore } from "@/lib/store/mode";
 
 /**
- * ModeProvider hydrates the mode store from localStorage and
- * sets up the prefers-reduced-motion listener. Place once in layout.
+ * ModeProvider works out which view this screen gets (see `lib/store/mode.ts`) and
+ * follows the reduced-motion setting. Place once in layout.
  * Children always render, so the server HTML contains the real page.
  *
  * When the mode toggles, it triggers a quick opacity dip (1 → 0 → 1)
@@ -20,9 +20,7 @@ export function ModeProvider({ children }: { children: React.ReactNode }) {
   const prevModeRef = useRef(mode);
   const controls = useAnimationControls();
 
-  useEffect(() => {
-    hydrate();
-  }, [hydrate]);
+  useEffect(() => hydrate(), [hydrate]);
 
   // Trigger cross-fade when mode changes (skip initial hydration)
   useEffect(() => {

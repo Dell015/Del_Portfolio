@@ -55,9 +55,7 @@ src/
 public/           images used by the site
 content/          source briefs for each project (reference only, not imported by code)
 docs/
-  review/         QA report, projects review, hireability strategy, action plan
   planning/       archived early planning notes
-.kiro/steering/   Kiro steering files
 ```
 
 ## Deploy

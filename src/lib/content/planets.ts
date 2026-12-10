@@ -1,5 +1,9 @@
 /**
- * The project solar system: every project is a planet, and its big orbs are the
+ * NOT USED BY THE SITE RIGHT NOW. The solar system's planets are areas of work
+ * (`areas.ts`). This file keeps the per-project part copy (including projects that are
+ * still hidden) for case studies and for when those projects are ready to show.
+ *
+ * Originally: every project is a planet, and its big orbs are the
  * main parts of that project. Copy here must stay true to `projects.ts` and the
  * case studies: no "shipped" or "live" claims, and `stage` only when we know it.
  */

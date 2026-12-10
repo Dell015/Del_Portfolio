@@ -129,7 +129,7 @@ export function ContactForm({ enabled }: ContactFormProps) {
     >
       {/* Honeypot. Off-screen rather than display:none, and unfocusable so it
           never traps keyboard users. */}
-      <div className="pointer-events-none absolute left-[-9999px] h-0 w-0 overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute left-[-9999px] h-0 w-0 overflow-hidden">
         <label htmlFor="contact-website">Website</label>
         <input
           id="contact-website"

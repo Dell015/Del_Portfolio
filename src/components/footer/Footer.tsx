@@ -20,7 +20,6 @@ import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { useLocalTime } from "@/lib/hooks/useLocalTime";
 import { useSnapScroll } from "@/components/SmoothScroll";
 import { useModeStore } from "@/lib/store/mode";
-import { ViewSwitch } from "@/components/mode/ViewSwitch";
 import { ContactForm } from "./ContactForm";
 import { DriftParticles } from "@/components/background/DriftParticles";
 
@@ -284,9 +283,6 @@ export function Footer({ contactEnabled = false }: FooterProps) {
             )}
           </motion.div>
         </div>
-
-        {/* ══ Switch view: big and obvious, the last thing before the fine print ══ */}
-        <ViewSwitch className="mb-16 border-t border-border pt-14 md:mb-20" />
 
         {/* ══ ROW 3, Built with (left) / copyright (right) ══ */}
         <div className="flex flex-col items-center gap-8 md:flex-row md:justify-between md:gap-6">

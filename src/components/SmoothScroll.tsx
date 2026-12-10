@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, useCallback, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
+import Lenis from "lenis";
 
 /**
  * Scroll context: exposes current page index, scroll progress, and lock state.
@@ -47,6 +48,41 @@ export const navTransit = { until: 0 };
 function markNavTransit() {
   navTransit.until = performance.now() + 2000;
 }
+/** The smooth-scroll engine for the page container (null on the server, with reduced
+ *  motion, or before mount). */
+let _lenis: Lenis | null = null;
+
+/** The page's Lenis instance, for code that glides the page itself (the chapter controller). */
+export function getLenis(): Lenis | null {
+  return _lenis;
+}
+
+/** Section ids a link like "/#skills" can point at. "#contact" is an alias for the footer. */
+const LINKABLE = new Set(["about", "projects", "skills", "background", "resume", "footer"]);
+function resolveHash(raw: string): string | null {
+  const id = raw === "contact" ? "footer" : raw;
+  return LINKABLE.has(id) ? id : null;
+}
+
+/** Where a section link should land. On the full page "projects" means the formed
+ *  solar system, further down its scroll spacer, not the section heading. */
+export function landingFor(id: string): HTMLElement | null {
+  if (id === "projects") return document.getElementById("projects-sphere") ?? document.getElementById("projects");
+  return document.getElementById(id);
+}
+
+/** Glide the page to an element: eased by Lenis when it runs, the browser's smooth scroll otherwise. */
+function glideTo(el: HTMLElement) {
+  if (!_lenis) {
+    el.scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  // Leaving a lock (the solar system): start Lenis now. Starting it later, when the
+  // lock lets go mid-glide, would reset it and cancel the glide.
+  if (_lenis.isStopped) _lenis.start();
+  _lenis.scrollTo(el, { duration: 1.1, force: true });
+}
+
 export function registerScrollPin(el: HTMLElement | null) {
   _pinEl = el;
 }
@@ -163,13 +199,17 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    if (initialLoad || !window.__leftHome) {
-      // A real load or reload: drop any stale "#hash" so the page starts at the very top.
+    const linked = resolveHash(window.location.hash.slice(1));
+    if ((initialLoad || !window.__leftHome) && !linked) {
+      // A real load or reload with no section in the URL: drop any stray "#hash"
+      // (e.g. "#hero") so the page starts at the very top.
       if (window.location.hash) {
         window.history.replaceState(null, "", window.location.pathname + window.location.search);
       }
       return;
     }
+    // From here: back from a case study, or a link straight to a section ("/#skills").
+    // Both skip the intro and land on that section.
 
     // Back on home after visiting another page: skip the intro. The URL hash is applied
     // by the router after this effect runs, so it is read inside the timer.
@@ -181,15 +221,16 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       // is still changing height right after the intro is skipped, so keep nudging
       // until the section sits at the top (or give up after ~3s). With the 3D sphere on
       // the page, "projects" means the formed sphere, further down its scroll spacer.
-      const hash = window.location.hash.slice(1) || "projects";
+      const hash = resolveHash(window.location.hash.slice(1)) ?? "projects";
       let tries = 0;
       // Reaching the spot once isn't the end: the particles load later and make About
       // much taller. So it runs the full ~3s, unless the visitor takes over first.
       settle = setInterval(() => {
-        const el =
-          (hash === "projects" ? document.getElementById("projects-sphere") : null) ??
-          document.getElementById(hash);
+        const el = landingFor(hash);
         tries++;
+        // Counts as the site's own navigation, so the resume snap and the solar
+        // system lock don't pull the page back while it lands.
+        markNavTransit();
         if (el && Math.abs(el.getBoundingClientRect().top) >= 2) {
           el.scrollIntoView({ behavior: "auto" });
         }
@@ -209,111 +250,62 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     };
   }, [pathname]);
 
-  // Mouse-wheel smoothing. A physical wheel reports big discrete steps (~100px),
-  // which the browser applies as a jump. All vertical wheel and touchpad input is
-  // eased toward a target position instead.
+  // Smooth scrolling (Lenis). A mouse wheel reports big steps (~100px) that the browser
+  // applies as jumps, which feels "clicky". Lenis eases wheel and touchpad input toward a
+  // target instead; touch keeps the phone's own momentum. It runs on this container, so
+  // everything that reads `containerRef` keeps working.
+  //
+  // Locks: the hero intro and the solar system hold the page by setting the container's
+  // overflow to hidden. Lenis stops while that is the case, so it never moves a locked page.
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    const content = container?.firstElementChild;
+    if (!container || !content) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    let target = container.scrollTop;
-    let current = container.scrollTop;
-    let raf = 0;
-    let last = 0;
-    let animating = false;
-    // Positions this loop wrote recently, so its own scroll events aren't mistaken
-    // for an outside scroll.
-    const written: number[] = [];
+    const lenis = new Lenis({
+      wrapper: container,
+      content,
+      eventsTarget: container,
+      lerp: 0.1,
+      autoRaf: true,
+      allowNestedScroll: true,
+      // Let these scroll natively: text areas, sideways strips, anything opted out.
+      prevent: (node) => !!node.closest?.("textarea, [data-native-scroll], .overflow-x-auto, .tg-shots"),
+      virtualScroll: () => getComputedStyle(container).overflowY !== "hidden",
+    });
+    _lenis = lenis;
 
-    const maxScroll = () => container.scrollHeight - container.clientHeight;
+    // Follow the lock: stop (dropping any glide in flight) when the page locks, start again
+    // when it unlocks. Only real changes count: Lenis toggles its own classes on the
+    // container too, and those must not stop a glide it just started.
+    let wasLocked: boolean | null = null;
+    const syncLock = () => {
+      const locked = getComputedStyle(container).overflowY === "hidden";
+      if (locked === wasLocked) return;
+      wasLocked = locked;
+      if (locked) lenis.stop();
+      else lenis.start();
+    };
+    const mo = new MutationObserver(syncLock);
+    mo.observe(container, { attributes: true, attributeFilter: ["class", "style"] });
+    syncLock();
 
-    const MAX_SCREENS_PER_SEC = 1.3;
-    /** One wheel event can never ask for more than this many px (one notch is ~100). */
-    const MAX_EVENT_DELTA = 110;
-    /** The target may run ahead of the page by at most this many screens. */
-    const MAX_LEAD_SCREENS = 0.5;
-
-    function step(now: number) {
-      const dt = Math.min(48, now - last || 16);
-      last = now;
-      // A scroll lock (hero sequence) took over: drop any momentum still in flight.
-      if (getComputedStyle(container!).overflowY === "hidden") {
-        animating = false;
-        return;
+    // Code elsewhere sometimes moves the page itself (the solar system settle, exits,
+    // re-pinning). If that happens mid-glide, hand over instead of fighting it.
+    const onScroll = () => {
+      if (lenis.isScrolling !== "smooth") return;
+      if (Math.abs(container.scrollTop - lenis.animatedScroll) > 3) {
+        lenis.scrollTo(container.scrollTop, { immediate: true, force: true });
       }
-      // Frame-rate independent exponential ease (~150ms to settle most of the way)
-      const k = 1 - Math.exp(-dt / 130);
-      // Speed limit: however hard the wheel is spun, the page never travels faster
-      // than ~1.3 screens per second, so scroll-driven animations always get seen.
-      const maxStep = (container!.clientHeight * MAX_SCREENS_PER_SEC * dt) / 1000;
-      const move = Math.max(-maxStep, Math.min(maxStep, (target - current) * k));
-      current += move;
-      if (Math.abs(target - current) < 0.4) {
-        current = target;
-        animating = false;
-      }
-      container!.scrollTop = current;
-      written.push(container!.scrollTop);
-      if (written.length > 4) written.shift();
-      if (animating) raf = requestAnimationFrame(step);
-    }
+    };
+    container.addEventListener("scroll", onScroll, { passive: true });
 
-    function isWheelLike(e: WheelEvent) {
-      // Smooth every vertical wheel/touchpad delta by accumulating it into one
-      // eased target. (Detecting "real" mouse wheels by delta size missed
-      // high-DPI and scaled displays, which send fractional steps and fell
-      // through to the browser's stepped scrolling.)
-      return Math.abs(e.deltaY) >= Math.abs(e.deltaX);
-    }
-
-    function onWheel(e: WheelEvent) {
-      if (e.ctrlKey || e.defaultPrevented) return; // pinch-zoom / already handled
-      if (getComputedStyle(container!).overflowY === "hidden") return; // locked
-      if (!isWheelLike(e)) return;
-      const el = e.target as HTMLElement | null;
-      if (el?.closest("textarea, [data-native-scroll], .overflow-x-auto")) return;
-
-      e.preventDefault();
-      if (!animating) {
-        target = container!.scrollTop;
-        current = target;
-      }
-      const delta =
-        e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * container!.clientHeight : e.deltaY;
-      const capped = Math.max(-MAX_EVENT_DELTA, Math.min(MAX_EVENT_DELTA, delta));
-      const lead = container!.clientHeight * MAX_LEAD_SCREENS;
-      target = Math.max(
-        Math.max(0, current - lead),
-        Math.min(Math.min(maxScroll(), current + lead), target + capped),
-      );
-      if (!animating) {
-        animating = true;
-        last = performance.now();
-        raf = requestAnimationFrame(step);
-      }
-    }
-
-    // Anything else that moves the page (keyboard, scrollbar drag, anchor jumps)
-    // must take over from the eased animation instead of fighting it.
-    function onScrollSync() {
-      if (animating && !written.some((w) => Math.abs(w - container!.scrollTop) < 1.5)) {
-        animating = false;
-        cancelAnimationFrame(raf);
-      }
-      if (!animating) {
-        target = container!.scrollTop;
-        current = target;
-        written.length = 0;
-      }
-    }
-
-    container.addEventListener("wheel", onWheel, { passive: false });
-    container.addEventListener("scroll", onScrollSync, { passive: true });
     return () => {
-      cancelAnimationFrame(raf);
-      container.removeEventListener("wheel", onWheel);
-      container.removeEventListener("scroll", onScrollSync);
+      mo.disconnect();
+      container.removeEventListener("scroll", onScroll);
+      lenis.destroy();
+      if (_lenis === lenis) _lenis = null;
     };
   }, []);
 
@@ -353,11 +345,27 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
   }, []);
 
   const scrollToSection = useCallback((id: string) => {
-    const el = document.getElementById(id);
+    const el = landingFor(resolveHash(id) ?? id);
     if (el) {
       markNavTransit();
-      el.scrollIntoView({ behavior: "smooth" });
+      glideTo(el);
     }
+  }, []);
+
+  // The hash changed without a click (typed into the address bar, back/forward):
+  // go to that section the same way a nav link does.
+  useEffect(() => {
+    function onHashChange() {
+      const id = resolveHash(window.location.hash.slice(1));
+      const el = id ? landingFor(id) : null;
+      if (!el) return;
+      setIntroSkipped(true);
+      setLockedState(false);
+      markNavTransit();
+      requestAnimationFrame(() => glideTo(el));
+    }
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
   // Handle anchor clicks
@@ -373,12 +381,12 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       else if (href.startsWith("#")) id = href.slice(1);
 
       if (id) {
-        const el = document.getElementById(id);
+        const el = landingFor(resolveHash(id) ?? id);
         if (el && containerRef.current) {
           e.preventDefault();
           window.history.pushState(null, "", `#${id}`);
           markNavTransit();
-          el.scrollIntoView({ behavior: "smooth" });
+          glideTo(el);
         }
       }
     }
@@ -407,7 +415,8 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
         // The gutter is always reserved, so locking (overflow hidden) never shifts the page sideways.
         className={`relative h-screen [scrollbar-gutter:stable] ${scrollLocked ? "overflow-hidden" : "overflow-y-auto"}`}
       >
-        {children}
+        {/* Lenis scrolls this one inner element. */}
+        <div>{children}</div>
       </div>
     </ScrollContext.Provider>
   );

@@ -2,7 +2,7 @@
 
 import { site } from "@/lib/content/site";
 import { useState, useEffect, useCallback, useRef } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { useModeStore } from "@/lib/store/mode";
 import { useSnapScroll } from "@/components/SmoothScroll";
 import { useDeviceCapability } from "@/lib/hooks/useDeviceCapability";
@@ -26,48 +26,6 @@ import {
 /** Particles per device tier. Weak GPUs/CPUs get a lighter cloud, not a stutter. */
 const PARTICLE_COUNT = { high: 80000, low: 28000 } as const;
 const PORTRAIT_SRC = "/images/randel.webp";
-
-/** Words that cycle in the hero headline. */
-const CYCLING_WORDS = ["Developer", "Designer", "Team Lead", "Builder"] as const;
-
-/**
- * Cycling word, each word rises out of a clipped line box while the previous
- * one leaves upward. Opacity is left alone on purpose: the motion of the mask
- * is the whole effect, which keeps it calm over a moving particle field.
- */
-function CyclingText() {
-  const [index, setIndex] = useState(0);
-  const reduced = useReducedMotion();
-
-  useEffect(() => {
-    if (reduced) return;
-    const id = setInterval(() => setIndex((i) => (i + 1) % CYCLING_WORDS.length), 3200);
-    return () => clearInterval(id);
-  }, [reduced]);
-
-  const longest = CYCLING_WORDS.reduce((a, b) => (a.length > b.length ? a : b));
-
-  return (
-    <span className="relative inline-flex h-[1.12em] overflow-hidden align-bottom text-accent">
-      {/* Reserves the widest word's width so nothing around it shifts */}
-      <span className="invisible whitespace-nowrap" aria-hidden="true">
-        {longest}
-      </span>
-      <AnimatePresence initial={false} mode="popLayout">
-        <motion.span
-          key={CYCLING_WORDS[index]}
-          className="absolute inset-0 flex items-center justify-center whitespace-nowrap"
-          initial={{ y: "100%" }}
-          animate={{ y: "0%" }}
-          exit={{ y: "-100%" }}
-          transition={{ duration: 0.7, ease: [0.65, 0, 0.35, 1] }}
-        >
-          {CYCLING_WORDS[index]}
-        </motion.span>
-      </AnimatePresence>
-    </span>
-  );
-}
 
 export function Hero() {
   const mode = useModeStore((s) => s.mode);
@@ -163,6 +121,14 @@ export function Hero() {
     }, 1200);
   }, []);
 
+  // The intro plays by itself: once the particles are ready they gather out of the
+  // scatter into the portrait. No button to press first.
+  useEffect(() => {
+    if (!clouds || introSkipped || revealTriggered) return;
+    const t = setTimeout(handleRevealClick, 350);
+    return () => clearTimeout(t);
+  }, [clouds, introSkipped, revealTriggered, handleRevealClick]);
+
   const handleRevealComplete = useCallback(() => {
     setRevealed(true);
     introDoneRef.current = true;
@@ -173,8 +139,18 @@ export function Hero() {
     return <HeroStatic />;
   }
 
+  const heading = (
+    <h1 className="sr-only">{site.name}, full-stack developer: web and mobile apps with Next.js, React, TypeScript and Supabase</h1>
+  );
+
+  // The particles are still loading: hold a quiet dark screen (the intro starts from
+  // nothing) instead of flashing the static hero for a moment.
   if (!clouds) {
-    return <HeroStatic />;
+    return (
+      <section id="hero" data-snap-section="" className="relative h-screen">
+        {heading}
+      </section>
+    );
   }
 
   return (
@@ -197,84 +173,24 @@ export function Hero() {
         onFatalError={handleFatal}
       />
 
-      {/* Text overlay, z-10 for pre-reveal (button clickable), z-0 when revealed (behind particles) */}
-      <div className={`pointer-events-none ${revealed ? "absolute inset-0 z-0" : "relative z-10 flex flex-col items-center text-center px-6"}`}>
-        <AnimatePresence mode="wait">
-          {!(revealed || introSkipped) ? (
-            <motion.div
-              key="question"
-              className="flex flex-col items-center gap-2"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
-            >
-              {/* "I'm a", settles in from above */}
-              <motion.p
-                className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-medium tracking-wide text-text-muted"
-                initial={{ opacity: 0, y: -12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              >
-                I&apos;m a
-              </motion.p>
-
-              {/* Big cycling word, scales up from small with a bounce */}
-              <h1 className="sr-only">{site.name}, full-stack developer: web and mobile apps with Next.js, React, TypeScript and Supabase</h1>
-              <motion.p
-                className="font-[family-name:var(--font-display)] text-[clamp(3.5rem,10vw,8rem)] font-bold leading-none tracking-tighter"
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.9, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <CyclingText />
-              </motion.p>
-
-              {/* Subtext, fades in with a letter-spacing tightening effect */}
-              <motion.p
-                className="mt-4 max-w-sm font-[family-name:var(--font-serif)] text-lg italic text-text-muted sm:text-xl"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 1.1, ease: [0.22, 1, 0.36, 1] }}
-              >
-                Which one are you about to meet?
-              </motion.p>
-
-              {/* CTA, slides up with a gentle glow pulse */}
-              <motion.button
-                onClick={handleRevealClick}
-                disabled={revealTriggered}
-                className="pointer-events-auto mt-8 group flex items-center gap-2 rounded-full bg-accent px-7 py-3 font-[family-name:var(--font-display)] text-sm font-semibold text-white transition-colors duration-300 hover:bg-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 1.5, ease: [0.22, 1, 0.36, 1] }}
-              >
-                Find out
-                <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">
-                  →
-                </span>
-              </motion.button>
-
-            </motion.div>
-          ) : (
-            <motion.div
-              key="revealed"
-              className="absolute inset-0 w-full h-full"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
-            >
-              <AboutHeroText
-                visible={true}
-                onPhotoVisible={() => {
-                  introDoneRef.current = true;
-                  setTimeout(() => unlockScroll(), 400);
-                }}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+      {heading}
+      {/* The hero copy arrives as the particles settle into the portrait. */}
+      {(revealed || introSkipped) && (
+        <motion.div
+          className="pointer-events-none absolute inset-0 z-0"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+        >
+          <AboutHeroText
+            visible={true}
+            onPhotoVisible={() => {
+              introDoneRef.current = true;
+              setTimeout(() => unlockScroll(), 400);
+            }}
+          />
+        </motion.div>
+      )}
     </section>
   );
 }

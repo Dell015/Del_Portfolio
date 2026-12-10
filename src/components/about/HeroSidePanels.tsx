@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { animate, motion, useMotionValue, useTransform, type MotionValue } from "framer-motion";
 import { contact } from "@/lib/content/site";
+import { CyclingText } from "@/components/hero/CyclingText";
 
 /**
  * The two side panels of the hero. Each is a small "instrument": a mono label, a
@@ -94,7 +95,10 @@ export function TopRightPanel({ delay, style }: { delay: number; style: { y: Mot
     >
       <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.24em] text-accent">[ 01 / profile ]</p>
       <Rule delay={delay + 0.2} align="right" />
-      <p className="mt-3 font-[family-name:var(--font-body)] text-[15px] leading-relaxed text-text">
+      <p className="mt-3 font-[family-name:var(--font-display)] text-[28px] font-semibold leading-tight tracking-tight text-text">
+        I&apos;m a <CyclingText />
+      </p>
+      <p className="mt-2 font-[family-name:var(--font-body)] text-[15px] leading-relaxed text-text">
         CS student from Cauayan, Isabela. I build web and mobile apps, from the design to the database.
       </p>
 

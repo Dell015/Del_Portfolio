@@ -802,7 +802,7 @@ export function TagAiCaseStudy({ project, others }: { project: Project; others: 
             <h2 className="tg-h2">Real screens, <em>demo players.</em></h2>
             <p className="tg-lead">Screenshots from the game running on my machine with made-up players.</p>
           </Reveal>
-          <div className="tg-shots">
+          <div className="tg-shots" tabIndex={0} role="region" aria-label="Tag.Ai screenshots, scroll sideways for more">
             {SHOTS.map((s, i) => (
               <Reveal key={s.src} delay={i * 0.05} className="tg-shot">
                 <figure>

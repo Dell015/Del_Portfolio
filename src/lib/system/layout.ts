@@ -7,9 +7,7 @@
  */
 
 import * as THREE from "three";
-import { projects } from "@/lib/content/projects";
-import { partsFor } from "@/lib/content/planets";
-import { sites } from "@/lib/content/sites";
+import { AREAS } from "@/lib/content/areas";
 
 /** How far the orbit plane leans toward the viewer (radians). */
 export const TILT = 0.38;
@@ -17,26 +15,25 @@ export const TILT = 0.38;
 export const SUN_RADIUS = 0.42;
 
 /**
- * The sun can be selected like a planet: `planet: SUN`. Its "parts" are the nodes
- * orbiting it, one per smaller build (landing pages, portfolios, business sites), or a
- * single open slot while there are none.
+ * The sun can be selected like a planet: `planet: SUN`. It stands for "All work": its
+ * nodes are one per area (planet), and the overlay lists every piece of work.
  */
 export const SUN = -1;
-/** Radius of the ring the site nodes orbit on, system space. */
+/** Radius of the ring the area nodes orbit on, system space. */
 export const SUN_NODE_ORBIT = SUN_RADIUS * 2.3;
-/** How many nodes orbit the sun (at least one: the open slot). */
-export const SUN_NODES = Math.max(1, sites.length);
+/** How many nodes orbit the sun: one per area. */
+export const SUN_NODES = Math.max(1, AREAS.length);
 
-/** How many selectable parts a body has (a planet's parts, or the sun's nodes). */
+/** How many selectable parts a body has (a planet's pieces of work, or the sun's nodes). */
 export function partCountOf(planet: number) {
   if (planet < 0) return SUN_NODES;
-  const p = projects[planet];
-  return p ? partsFor(p.slug).length : 1;
+  const a = AREAS[planet];
+  return a ? Math.max(1, a.parts.length) : 1;
 }
 
 /** Steps through the bodies in rail order: the sun first, then the planets. */
 export function stepBody(planet: number, d: number) {
-  const n = projects.length + 1;
+  const n = AREAS.length + 1;
   return ((((planet + 1 + d) % n) + n) % n) - 1;
 }
 
@@ -46,9 +43,9 @@ export interface PlanetLayout {
   orbit: number;
   /** Angle on that orbit, system space. */
   angle: number;
-  /** Planet radius: bigger for projects with more moving parts. */
+  /** Planet radius: bigger for areas with more pieces of work. */
   radius: number;
-  /** Surface colors (from the project's identity gradient). */
+  /** Surface colors (the area's colours). */
   colorA: string;
   colorB: string;
   /** Color of the part orbs. */
@@ -56,44 +53,23 @@ export interface PlanetLayout {
   partCount: number;
 }
 
-const ANGLES = [0.55, 2.2, 3.75, 5.2];
+const ANGLES = [0.55, 2.2, 3.75, 5.2, 1.35, 4.5];
 
-export const PLANETS: PlanetLayout[] = projects.map((p, i) => {
-  const partCount = partsFor(p.slug).length;
-  // Complexity drives size: number of parts plus breadth of the stack.
-  const weight = partCount + p.techStack.length;
-  const radius = Math.min(0.95, Math.max(0.62, 0.45 + weight * 0.024));
-  // Projects still being built are drawn grayed out (their colour only hinted at).
-  const [a, b] = p.building ? p.identityGradient.map((c) => grayish(c)) : p.identityGradient;
-  // Single-colour themes get their accent (or a lighter shade) as the second stop.
-  const single = a.toLowerCase() === b.toLowerCase();
-  const colorB = single ? lighten(a, 0.4) : b;
+export const PLANETS: PlanetLayout[] = AREAS.map((a, i) => {
+  const partCount = Math.max(1, a.parts.length);
+  // More work in an area, bigger planet.
+  const radius = Math.min(0.95, Math.max(0.55, 0.44 + partCount * 0.085));
   return {
-    slug: p.slug,
-    orbit: 3.1 + i * 1.35,
-    angle: ANGLES[i % ANGLES.length]! + Math.floor(i / ANGLES.length) * 0.7,
+    slug: a.slug,
+    orbit: 3.0 + i * 1.15,
+    angle: ANGLES[i % ANGLES.length]!,
     radius,
-    colorA: a,
-    colorB,
-    // Parts glow in the project's accent when it has one (Icarus red on gold).
-    partColor: p.building ? lighten(a, 0.25) : (p.accentColor ?? (single ? a : lighten(colorB, 0.12))),
+    colorA: a.colorA,
+    colorB: a.colorB,
+    partColor: a.partColor,
     partCount,
   };
 });
-
-/** Mostly gray, with a trace of the original colour. */
-function grayish(hex: string): string {
-  const c = new THREE.Color(hex);
-  const l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
-  c.lerp(new THREE.Color(l, l, l), 0.82).lerp(new THREE.Color("#6b6b6b"), 0.35);
-  return `#${c.getHexString()}`;
-}
-
-function lighten(hex: string, amount: number): string {
-  const c = new THREE.Color(hex);
-  c.lerp(new THREE.Color("#ffffff"), amount);
-  return `#${c.getHexString()}`;
-}
 
 const _tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), TILT);
 export const SYSTEM_QUAT = _tilt;

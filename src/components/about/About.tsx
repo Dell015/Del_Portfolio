@@ -38,6 +38,7 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 /** Extra screens of scrolling the pinned section holds the page for. */
 const PIN_PAGES = 2.4;
 /** The hole alone only gets the first slice of the pin; the rest of the scroll types the window out. */
+// lib/scroll/chapters.ts inverts this to find About's resting spot: change both together.
 const remapPin = (raw: number) => (raw <= 0.12 ? (raw / 0.12) * 0.52 : 0.52 + ((raw - 0.12) / 0.88) * 0.48);
 
 const PROMPT = { question: "want to see the source?", cmd: "./source --why" } as const;

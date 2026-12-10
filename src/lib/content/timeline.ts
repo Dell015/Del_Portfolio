@@ -87,7 +87,7 @@ const unsorted: Moment[] = [
     kind: "Experience",
     year: "2026",
     slug: "2026-erp-internship",
-    date: "2026-01-05",
+    date: "2026-06-15",
     title: "Full Stack Developer Intern",
     subtitle: "240-hour internship · Internal ERP system",
     note: "Worked with a team building an internal enterprise resource planning system for a whole company. Client and implementation details are confidential under NDA.",

@@ -112,6 +112,13 @@ export function Nav() {
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         style={{ visibility: visible ? "visible" : "hidden", ["--sbw" as string]: `${sbw}px` }}
       >
+        {/* Phones: a dark band behind the top corners, so page text never runs under the name and Menu. */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-[4.25rem] md:hidden"
+          style={{ background: "linear-gradient(to bottom, rgba(13,14,17,0.96) 0%, rgba(13,14,17,0.85) 60%, rgba(13,14,17,0) 100%)" }}
+        />
+
         {/* ── top-left: name ── */}
         <Corner pos="tl">
           <Link
@@ -124,12 +131,12 @@ export function Nav() {
                 containerRef.current?.scrollTo({ top: 0, behavior: "smooth" });
               }
             }}
-            aria-label="Randel Serafica, back to top"
             className={`group block ${mono} text-[11px] uppercase tracking-[0.18em] text-text ${focus}`}
           >
             <span className="flex items-center gap-2">
               <span aria-hidden="true" className="h-1.5 w-1.5 bg-accent transition-transform duration-300 group-hover:scale-150" />
               Randel Serafica
+              <span className="sr-only">, back to top</span>
             </span>
             <span className="mt-1.5 hidden text-[10px] tracking-[0.16em] text-text-muted sm:block">
               Full-stack dev · Cauayan, PH
@@ -139,6 +146,8 @@ export function Nav() {
 
         {/* ── top-right: contact (desktop) / menu (phones) ── */}
         <Corner pos="tr">
+          {/* A plain <a> on purpose, like the section links: it jumps to #footer on the home page. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a
             href={CONTACT_LINK.href}
             onClick={close}
@@ -186,7 +195,7 @@ export function Nav() {
                         on ? "text-text" : "text-text-muted hover:text-text"
                       } ${focus}`}
                     >
-                      <span className={`mr-2.5 ${on ? "text-accent" : "text-white/30 group-hover:text-white/60"}`}>{l.n}</span>
+                      <span className={`mr-2.5 ${on ? "text-accent" : "text-white/55 group-hover:text-white/80"}`}>{l.n}</span>
                       {l.label}
                       <span
                         aria-hidden="true"

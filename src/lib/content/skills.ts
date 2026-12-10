@@ -1,3 +1,8 @@
+/**
+ * NOT USED BY THE SITE RIGHT NOW. Skills come from `stack.ts` (tech tied to the projects
+ * on the site). This list keeps a note per skill on where it was used, for interviews
+ * and for when more projects are shown.
+ */
 export interface Skill {
   name: string;
   category: "language" | "frontend" | "backend" | "ai" | "tools";

@@ -36,6 +36,18 @@ export interface Site {
 
 export const sites: Site[] = [
   {
+    slug: "torre-de-jardin",
+    title: "Torre de Jardin",
+    client: "Villas, resort & event place, Naguilian, Isabela",
+    year: "2026",
+    kind: "Business site",
+    tag: "Concept",
+    summary:
+      "Prototype site for a resort: villas, gallery, events and a booking request flow, plus an owner admin demo with rates, calendar, payments and Excel export. Demo data only.",
+    stack: ["Next.js", "TypeScript", "GSAP"],
+    url: "https://torre-de-hardin.vercel.app",
+  },
+  {
     slug: "aws-northbound",
     title: "AWS NorthBound",
     client: "AWS Student Community Day North 2026",

@@ -2,75 +2,67 @@
 
 import { create } from "zustand";
 
+/**
+ * Which home page to show. There is no picker any more: the screen decides.
+ * - "immersive": the full experience (desktop, 1024 px and wider, with WebGL)
+ * - "clean": the light page (phones, small tablets, no WebGL)
+ * Reduced motion always gets the light page (HomeView checks `reducedMotion`).
+ */
 export type Mode = "clean" | "immersive";
+
+/** Must match the inline script in `app/layout.tsx` that hides the light page early. */
+export const DESKTOP_QUERY = "(min-width: 1024px)";
 
 interface ModeState {
   mode: Mode;
   reducedMotion: boolean;
   hydrated: boolean;
-  /** True once the visitor has picked "quick look" or "have fun" (now or on an earlier visit). */
-  chosen: boolean;
   /** True while the hero's particle canvas is mounted. The Projects section
    *  reads this to choose between the 3D sphere and the plain grid. */
   particlesActive: boolean;
   setParticlesActive: (active: boolean) => void;
-  /** The visitor's pick on the first-visit screen: saves it and closes the screen. */
-  choose: (mode: Mode) => void;
-  /** Shows the first-visit screen again (footer link). */
-  reopenChoice: () => void;
-  hydrate: () => void;
+  hydrate: () => () => void;
 }
 
-// v2: the old key held the Clean/Immersive toggle, which was a default rather than a real pick,
-// so everyone sees the first-visit screen once.
-const STORAGE_KEY = "site-mode-v2";
+function hasWebGL(): boolean {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
 
 export const useModeStore = create<ModeState>((set) => ({
   mode: "clean",
   reducedMotion: false,
   hydrated: false,
-  chosen: false,
   particlesActive: false,
   setParticlesActive: (particlesActive) => set({ particlesActive }),
 
-  choose: (mode) => {
-    set({ mode, chosen: true });
-    try {
-      localStorage.setItem(STORAGE_KEY, mode);
-    } catch {
-      // localStorage unavailable (SSR or private browsing)
-    }
-  },
-
-  reopenChoice: () => set({ chosen: false }),
-
   hydrate: () => {
-    // Read persisted mode from localStorage
-    let persisted: Mode = "clean";
-    let chosen = false;
+    const desktop = window.matchMedia(DESKTOP_QUERY);
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const webgl = hasWebGL();
+    const pick = (): Mode => (desktop.matches && webgl ? "immersive" : "clean");
+
+    set({ mode: pick(), reducedMotion: motion.matches, hydrated: true });
+
+    // The old first-visit choice is no longer used.
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored === "clean" || stored === "immersive") {
-        persisted = stored;
-        chosen = true;
-      }
+      localStorage.removeItem("site-mode-v2");
     } catch {
-      // localStorage unavailable
+      // storage unavailable
     }
 
-    // Read prefers-reduced-motion
-    const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const reducedMotion = mql.matches;
-
-    set({ mode: persisted, chosen, reducedMotion, hydrated: true });
-
-    // Listen for OS-level reduced-motion changes
-    const handler = (e: MediaQueryListEvent) => {
-      set({ reducedMotion: e.matches });
+    // Crossing 1024 px (resizing the window, rotating a tablet) swaps the page.
+    const onDesktop = () => set({ mode: pick() });
+    const onMotion = (e: MediaQueryListEvent) => set({ reducedMotion: e.matches });
+    desktop.addEventListener("change", onDesktop);
+    motion.addEventListener("change", onMotion);
+    return () => {
+      desktop.removeEventListener("change", onDesktop);
+      motion.removeEventListener("change", onMotion);
     };
-    mql.addEventListener("change", handler);
-
-    // Return cleanup (not used directly, but available if needed)
-    return () => mql.removeEventListener("change", handler);
   },
 }));

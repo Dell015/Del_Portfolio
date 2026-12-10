@@ -8,12 +8,12 @@ import * as THREE from "three";
 import type { PointCloud } from "@/lib/particles/sampleImageToPoints";
 import { curlNoiseGLSL } from "@/lib/particles/curlNoise";
 import { navTransit, useSnapScroll } from "@/components/SmoothScroll";
+import { chapterAt } from "@/lib/scroll/chapters";
 import { useVirtualScroll, LOCK_TRIGGER } from "@/lib/hooks/useVirtualScroll";
-import { projects } from "@/lib/content/projects";
 import { BackdropParticles } from "./BackdropParticles";
 import { bloomValue, makeSwirlUniforms, swirlGlsl, syncSwirl } from "@/lib/swirl";
 import { DEFAULT_SPHERE_SETTINGS, type SphereSettings } from "@/lib/sphere/settings";
-import { partCountOf, stepBody } from "@/lib/system/layout";
+import { PLANETS, partCountOf, stepBody } from "@/lib/system/layout";
 import {
   SolarSystem,
   SystemCamera,
@@ -631,7 +631,7 @@ function loadSelection(): SystemSelection {
     if (!raw) return { planet: 0, part: 0 };
     const v = JSON.parse(raw) as Partial<SystemSelection>;
     // -1 is the sun (its parts are the site nodes).
-    const planet = Number.isInteger(v.planet) && v.planet! >= -1 && v.planet! < projects.length ? v.planet! : 0;
+    const planet = Number.isInteger(v.planet) && v.planet! >= -1 && v.planet! < PLANETS.length ? v.planet! : 0;
     const n = partCountOf(planet);
     const part = Number.isInteger(v.part) && v.part! >= 0 && v.part! < n ? v.part! : 0;
     return { planet, part };
@@ -784,7 +784,9 @@ export function HeroParticleCanvas({
       applyLock(false);
       if (!c || !el) return;
       const from = c.scrollTop;
-      const target = from + (el.getBoundingClientRect().top - c.getBoundingClientRect().top);
+      // Land where the chapter scroll rests (About: the built spread, not the section top).
+      const target =
+        chapterAt(c, to)?.y ?? from + (el.getBoundingClientRect().top - c.getBoundingClientRect().top);
       const dur = reducedMotion ? 1 : Math.min(1200, 450 + Math.abs(target - from) * 0.14);
       const t0 = performance.now();
       cancelAnimationFrame(glideRef.current);
@@ -1003,10 +1005,11 @@ export function HeroParticleCanvas({
           container.scrollTop += delta;
           delta = 0;
         }
-        // The exit is over once the destination section sits at the top.
+        // The exit is over once the page has reached the destination's resting spot.
         if (leavingRef.current) {
-          const dest = leavingToRef.current ? document.getElementById(leavingToRef.current) : null;
-          const arrived = !dest || Math.abs(dest.getBoundingClientRect().top - container.getBoundingClientRect().top) < 8;
+          const to = leavingToRef.current as "about" | "skills" | null;
+          const dest = to ? chapterAt(container, to) : null;
+          const arrived = !dest || Math.abs(container.scrollTop - dest.y) < 8;
           if (arrived) {
             leavingRef.current = false;
             setLeaving(false);

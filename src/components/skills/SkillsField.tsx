@@ -2,71 +2,12 @@
 
 import { GitHubCalendar } from "react-github-calendar";
 import { useIsClient } from "@/lib/hooks/useIsClient";
-import { skills, skillCategories } from "@/lib/content/skills";
 import { SectionHeader } from "@/components/motion/SectionHeader";
 import { Reveal } from "@/components/motion/Reveal";
-import { Parallax } from "@/components/motion/Parallax";
-import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { DotField } from "@/components/effects/DotField";
-import { LogoLoop, type LogoItem } from "./LogoLoop";
-
-import {
-  SiTypescript,
-  SiPython,
-  SiDotnet,
-  SiDart,
-  SiReact,
-  SiNextdotjs,
-  SiExpo,
-  SiFlutter,
-  SiTailwindcss,
-  SiFramer,
-  SiSupabase,
-  SiFastapi,
-  SiAngular,
-  SiThreedotjs,
-  SiVercel,
-  SiPostgresql,
-  SiGit,
-  SiGithub,
-  SiFigma,
-  SiGooglegemini,
-} from "react-icons/si";
-import { TbAtom } from "react-icons/tb";
-
-/** Decorative strip only, the readable skill list above is the real content. */
-const logos: LogoItem[] = [
-  { node: <SiReact />, title: "React" },
-  { node: <SiNextdotjs />, title: "Next.js" },
-  { node: <SiTypescript />, title: "TypeScript" },
-  { node: <SiFlutter />, title: "Flutter" },
-  { node: <SiDart />, title: "Dart" },
-  { node: <SiTailwindcss />, title: "Tailwind CSS" },
-  { node: <SiFramer />, title: "Framer Motion" },
-  { node: <SiExpo />, title: "Expo" },
-  { node: <TbAtom />, title: "Zustand" },
-  { node: <SiFigma />, title: "Figma" },
-  { node: <SiPython />, title: "Python" },
-  { node: <SiDotnet />, title: "C#" },
-  { node: <SiPostgresql />, title: "PostgreSQL" },
-  { node: <SiSupabase />, title: "Supabase" },
-  { node: <SiFastapi />, title: "FastAPI" },
-  { node: <SiAngular />, title: "Angular" },
-  { node: <SiThreedotjs />, title: "Three.js" },
-  { node: <SiVercel />, title: "Vercel" },
-  { node: <SiGit />, title: "Git" },
-  { node: <SiGithub />, title: "GitHub" },
-  { node: <SiGooglegemini />, title: "Gemini" },
-];
-
-/** One plain-English line per group, so the list reads for non-engineers too. */
-const GROUP_BLURB: Record<(typeof skillCategories)[number]["key"], string> = {
-  language: "How I write software",
-  frontend: "What people see and touch",
-  backend: "Servers and data",
-  ai: "Models and outside services",
-  tools: "How I build, ship and collaborate",
-};
+import { ALSO_USED, STACK_CATEGORIES, TECH } from "@/lib/content/stack";
+import { StackDiagram } from "./StackDiagram";
+import { SiGithub } from "react-icons/si";
 
 const GITHUB_USERNAME = "Dell015";
 
@@ -87,52 +28,40 @@ export function SkillsField() {
           Tech I <em>work with.</em>
         </SectionHeader>
 
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-6">
-          {skillCategories.map((cat, i) => (
-            <Reveal key={cat.key} delay={(i % 3) * 0.07} className={i < 3 ? "lg:col-span-2" : "lg:col-span-3"}>
-              <SpotlightCard className="h-full rounded-2xl border border-border bg-surface/50 p-6 backdrop-blur-[2px]">
-              <h3 className="font-[family-name:var(--font-display)] text-lg font-semibold text-text">
-                {cat.label}
-              </h3>
-              <p className="mt-1 text-sm text-text-muted">{GROUP_BLURB[cat.key]}</p>
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {skills
-                  .filter((s) => s.category === cat.key)
-                  .map((s) => (
-                    <li
-                      key={s.name}
-                      className="rounded-md border border-border bg-surface px-2.5 py-1 font-[family-name:var(--font-mono)] text-xs text-text/90"
-                    >
-                      {s.name}
-                    </li>
-                  ))}
+        <p className="-mt-4 mb-10 max-w-2xl text-text-muted">
+          Every line is a real use: the projects in the middle, the tools they&apos;re built with on both sides.
+        </p>
+
+        {/* Desktop: the map. */}
+        <StackDiagram />
+
+        {/* Narrower screens: the same data as a list. */}
+        <div className="grid gap-6 sm:grid-cols-2 lg:hidden">
+          {STACK_CATEGORIES.map((c) => (
+            <div key={c.key}>
+              <h3 className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.18em] text-text-muted">{c.label}</h3>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {TECH.filter((t) => t.category === c.key).map((t) => (
+                  <li key={t.id} className="border border-border bg-surface px-2.5 py-1 font-[family-name:var(--font-mono)] text-xs text-text/90">
+                    {t.name}
+                  </li>
+                ))}
               </ul>
-              </SpotlightCard>
-            </Reveal>
+            </div>
           ))}
         </div>
-      </div>
 
-      {/* Decorative marquee */}
-      <Parallax distance={24} aria-hidden>
-        <div
-          className="relative mx-auto mt-16 h-[56px] max-w-6xl text-text-muted"
-          style={{
-            maskImage: "linear-gradient(to right, transparent, black 12%, black 88%, transparent)",
-            WebkitMaskImage: "linear-gradient(to right, transparent, black 12%, black 88%, transparent)",
-          }}
-        >
-          <LogoLoop
-            logos={logos}
-            speed={55}
-            direction="left"
-            logoHeight={32}
-            gap={48}
-            hoverSpeed={0}
-            ariaLabel="Technology logos"
-          />
-        </div>
-      </Parallax>
+        <Reveal>
+          <div className="mt-10 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-2 border-t border-border pt-6">
+            <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.18em] text-text-muted">Also worked with</span>
+            {ALSO_USED.map((name) => (
+              <span key={name} className="font-[family-name:var(--font-mono)] text-xs text-text/75">
+                {name}
+              </span>
+            ))}
+          </div>
+        </Reveal>
+      </div>
 
       <div className="relative z-10 mx-auto mt-16 w-full max-w-6xl px-6 md:px-10">
         <Reveal>

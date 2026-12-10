@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { ModeProvider } from "@/components/mode/ModeProvider";
-import { ModeGate } from "@/components/mode/ModeGate";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { Nav } from "@/components/Nav";
 import { PageTransition } from "@/components/PageTransition";
@@ -126,9 +125,23 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} ${instrumentSerif.variable} h-full antialiased`}
     >
       <body className="h-full overflow-hidden">
+        {/* Runs before the page paints: on a desktop-sized screen the full experience will
+            replace the light page, so hide the light page now instead of flashing it.
+            The query must match DESKTOP_QUERY in lib/store/mode.ts. Without JS nothing is hidden. */}
+        {/* Without JS nothing animates in, so show everything that would have. */}
+        <noscript>
+          <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(matchMedia('(min-width: 1024px)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.dataset.view='full'}catch(e){}",
+          }}
+        />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-text focus:px-4 focus:py-2 focus:font-[family-name:var(--font-display)] focus:text-sm focus:font-semibold focus:text-bg"
@@ -143,8 +156,6 @@ export default function RootLayout({
           <SmoothScroll>
             <Nav />
             {children}
-            {/* Inside the scroll context so picking "have fun" can replay the hero intro. */}
-            <ModeGate />
           </SmoothScroll>
         <PageTransition />
         </ModeProvider>

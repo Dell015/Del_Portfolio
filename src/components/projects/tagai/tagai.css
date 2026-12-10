@@ -74,7 +74,7 @@
 .tg-key--accent:hover { background: rgb(255 212 84); }
 .tg-key--ghost { background: transparent; box-shadow: inset 0 0 0 2px var(--line); }
 .tg-key--ghost:active { box-shadow: inset 0 0 0 2px var(--line); transform: scale(0.98); }
-.tg-key:focus-visible, .tg a:focus-visible, .tg-chip:focus-visible, .tg-tab:focus-visible, .tg-cardbtn:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.tg-key:focus-visible, .tg a:focus-visible, .tg-chip:focus-visible, .tg-tab:focus-visible, .tg-cardbtn:focus-visible, .tg-shots:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
 .tg-key svg { flex: none; }
 
 /* ---------- hero ---------- */

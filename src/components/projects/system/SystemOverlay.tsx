@@ -3,53 +3,33 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { projectLink, projects, type Project } from "@/lib/content/projects";
-import { partsFor } from "@/lib/content/planets";
-import { sites } from "@/lib/content/sites";
+import { ALL_PARTS_COUNT, AREAS, partLink } from "@/lib/content/areas";
 import { PLANETS, stepBody } from "@/lib/system/layout";
 import type { SystemScreen, SystemSelection } from "./SolarSystem";
 
-const PLATFORM_LABEL: Record<Project["platform"], string> = {
-  mobile: "Mobile",
-  web: "Web",
-  "web+mobile": "Web + mobile",
-  desktop: "Desktop",
-};
-
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** What the text column shows for one selectable thing: a planet's part, or a node on the sun. */
+/** What the text column shows for one selectable thing: a piece of work, or an area node on the sun. */
 interface Item {
   name: string;
   stage?: string;
   summary: string;
   tech: string[];
-  /** Who it's for and what kind of site, for the sun's nodes. */
+  /** Where it comes from (a project or site), shown under the name. */
   meta?: string;
-  url?: string;
+  link?: { href: string; label: string; external: boolean } | null;
 }
 
 const SUN_COLOR = "#D11A2A";
 const SUN_PART = "#ff8a6a";
 
-/** Shown on the sun if no sites are listed. */
-const OPEN_SLOT: Item = {
-  name: "Open slot",
-  stage: "Available",
-  summary: "Your project could be the first node here. I build landing pages, portfolios and web apps for businesses and people.",
-  tech: ["Landing pages", "Portfolios", "Web apps"],
-};
-
-const SUN_ITEMS: Item[] = sites.length
-  ? sites.map((c) => ({
-      name: c.title,
-      stage: c.tag ? `${c.tag} · ${c.year}` : c.year,
-      summary: c.summary,
-      tech: c.stack ?? [],
-      meta: `${c.kind} · ${c.client}`,
-      url: c.url,
-    }))
-  : [OPEN_SLOT];
+/** The sun is "All work": one node per area. */
+const SUN_ITEMS: Item[] = AREAS.map((a) => ({
+  name: a.name,
+  summary: a.pitch,
+  tech: [],
+  meta: `${a.parts.length} ${a.parts.length === 1 ? "piece" : "pieces"} of work`,
+}));
 
 interface SystemOverlayProps {
   visible: boolean;
@@ -114,18 +94,6 @@ function ExitButton({
   );
 }
 
-/** Marks a project that isn't ready to show properly yet. */
-function BuildingBadge({ className = "" }: { className?: string }) {
-  return (
-    <span
-      className={`inline-flex items-center gap-2 border border-dashed border-white/30 px-2 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-white/65 ${className}`}
-    >
-      <span aria-hidden="true" className="block h-1.5 w-1.5 animate-pulse bg-white/60" />
-      Still being built
-    </span>
-  );
-}
-
 /** Key for the map: what a planet, its bright dots and the sun stand for. */
 function Legend() {
   const item = "flex items-center gap-2";
@@ -133,15 +101,15 @@ function Legend() {
     <p className="flex items-center gap-5 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-white/45">
       <span className={item}>
         <span aria-hidden="true" className="block h-3 w-3 rounded-full border border-dashed border-white/50" />
-        Planet = a project
+        Planet = an area of work
       </span>
       <span className={item}>
         <span aria-hidden="true" className="block h-2 w-2 rounded-full bg-white/75 shadow-[0_0_6px_rgba(255,255,255,0.6)]" />
-        Bright dot = one part of it
+        Bright dot = one piece of work
       </span>
       <span className={item}>
         <span aria-hidden="true" className="block h-2.5 w-2.5 rounded-full bg-accent shadow-[0_0_8px_#D11A2A]" />
-        Sun = smaller sites
+        Sun = all work
       </span>
     </p>
   );
@@ -190,6 +158,56 @@ function Arrow({ dir }: { dir: "left" | "right" }) {
 }
 
 /**
+ * The sun's text column: every area and every piece of work in one plain list, so
+ * nobody has to explore the planets to find something. Picking a piece flies there.
+ */
+function AllWork({ selectedArea, onPick }: { selectedArea: number; onPick: (area: number, part: number) => void }) {
+  return (
+    <div
+      data-native-scroll=""
+      className="pointer-events-auto mt-6 max-h-[46vh] overflow-y-auto border-t border-dashed border-white/15 pr-2 pt-4 [scrollbar-width:thin]"
+    >
+      <ul className="space-y-4">
+        {AREAS.map((a, i) => {
+          const col = PLANETS[i]?.colorA ?? "#fff";
+          const on = i === selectedArea;
+          return (
+            <li key={a.slug}>
+              <button
+                type="button"
+                onClick={() => onPick(i, 0)}
+                className="group flex w-full items-center gap-2 text-left font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.14em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                style={{ color: on ? "#fff" : "rgba(255,255,255,0.7)" }}
+              >
+                <span aria-hidden="true" className="block h-2 w-2 shrink-0 rounded-full" style={{ background: col, boxShadow: on ? `0 0 10px ${col}` : "none" }} />
+                {a.name}
+                <span className="text-white/35">{pad(a.parts.length)}</span>
+              </button>
+              <ul className="mt-1.5 space-y-0.5 border-l border-white/10 pl-4">
+                {a.parts.map((pt, j) => (
+                  <li key={`${a.slug}-${pt.name}`}>
+                    <button
+                      type="button"
+                      onClick={() => onPick(i, j)}
+                      className="group flex w-full items-baseline justify-between gap-3 py-0.5 text-left text-[13px] text-white/65 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      <span>{pt.name}</span>
+                      <span className="shrink-0 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.1em] text-white/35 group-hover:text-white/60">
+                        {pt.from}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/**
  * Words and controls for the project solar system. The wrapper is pointer
  * transparent; only buttons and links opt back in. While the system is showing the
  * page is locked, so the About and Skills buttons are the ways out.
@@ -213,37 +231,38 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
     return () => clearTimeout(t);
   }, [visible]);
 
-  // The sun (planet -1) is selectable too: its "parts" are the smaller sites.
+  // The sun (planet -1) is selectable too: it is "All work", one node per area.
   const isSun = selection.planet < 0;
-  const project = projects[selection.planet] ?? projects[0]!;
-  const parts: Item[] = isSun ? SUN_ITEMS : partsFor(project.slug);
+  const area = AREAS[selection.planet] ?? AREAS[0]!;
+  const parts: Item[] = isSun
+    ? SUN_ITEMS
+    : area.parts.map((p) => ({
+        name: p.name,
+        stage: p.stage,
+        summary: p.summary,
+        tech: p.tech,
+        meta: p.context ?? `From ${p.from}`,
+        link: partLink(p),
+      }));
   const part = parts[selection.part] ?? parts[0];
   const layout = PLANETS[selection.planet] ?? PLANETS[0]!;
   const c0 = isSun ? SUN_COLOR : layout.colorA;
   const c1 = isSun ? SUN_PART : layout.partColor;
-  const total = projects.length;
-  const siteCount = sites.length;
-  const bodyKey = isSun ? "sun" : project.slug;
-  const partWord = isSun ? "Node" : "Part";
+  const total = AREAS.length;
+  const bodyKey = isSun ? "sun" : area.slug;
+  const partWord = isSun ? "Area" : "Piece";
 
   // Heading for the selected body.
   const eyebrow = isSun
-    ? `The sun · ${siteCount ? `${siteCount} ${siteCount === 1 ? "site" : "sites"}` : "Websites"}`
-    : `Planet ${pad(selection.planet + 1)} / ${pad(total)} · ${PLATFORM_LABEL[project.platform]}`;
-  const title = isSun ? "Websites" : project.name;
-  const pitch = isSun
-    ? siteCount
-      ? "Landing pages, portfolios and business sites. Smaller builds than the planets, each one a node around the sun."
-      : "Landing pages and portfolios I build orbit the sun here, one node each. The first slot is open."
-    : project.pitch;
-  const building = !isSun && !!project.building;
-  const statusLine = isSun ? "Newest first · open for commissions" : `${project.status} · ${parts.length} parts`;
-  // Where the column's main link goes: the case study, the site itself, or contact.
-  const cta = isSun
-    ? part?.url
-      ? { href: part.url, label: "Visit the site", external: true }
-      : { href: "/#footer", label: siteCount ? "Want one? Get in touch" : "Start a project", external: false }
-    : projectLink(project);
+    ? `The sun · ${pad(total)} areas · ${pad(ALL_PARTS_COUNT)} pieces`
+    : `Planet ${pad(selection.planet + 1)} / ${pad(total)}`;
+  const title = isSun ? "All work" : area.name;
+  const pitch = isSun ? "Every piece of work in one list. Pick one to fly to it." : area.pitch;
+  const statusLine = isSun
+    ? "Each dot on the ring is an area"
+    : `${parts.length} ${parts.length === 1 ? "piece" : "pieces"} of work`;
+  // The column's main link belongs to the selected piece: its case study or the site itself.
+  const cta = isSun ? null : (part?.link ?? null);
 
   // ── Labels pinned to the part orbs (positions come from the canvas each frame) ──
   const markerRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -331,7 +350,7 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
       >
         <div className="flex items-center justify-between gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.16em]">
           <span className="text-white/45">
-            {part === OPEN_SLOT ? "Node 01 · waiting" : `${partWord} ${pad(selection.part + 1)} / ${pad(parts.length)}`}
+            {`${partWord} ${pad(selection.part + 1)} / ${pad(parts.length)}`}
           </span>
           {part.stage && <span style={{ color: c1 }}>[ {part.stage} ]</span>}
         </div>
@@ -339,7 +358,9 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
           {part.name}
         </p>
         {part.meta && (
-          <p className="mt-1.5 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.12em] text-white/50">{part.meta}</p>
+          <p className="mt-1.5 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.12em] text-white/50">
+            {part.meta}
+          </p>
         )}
         <p className="mt-2 text-[13px] leading-relaxed text-white/65">{part.summary}</p>
         {part.tech.length > 0 && (
@@ -422,7 +443,7 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
                 : "right-4 top-[8.25rem] text-right lg:bottom-[10.5rem] lg:right-10 lg:top-auto xl:right-14"
             }`}
           >
-            Scrolling is paused on the projects. {lit === "up" ? "Use ↑ About to go back up." : "Use Skills ↓ to keep going."}
+            Scrolling is paused on the work. {lit === "up" ? "Use ↑ About to go back up." : "Use Skills ↓ to keep going."}
           </motion.p>
         )}
       </AnimatePresence>
@@ -437,15 +458,13 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
             exit={{ opacity: 0, x: -6 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
           >
-            <p className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.18em]" style={{ color: c0 }}>
+            {/* The lighter planet colour, so the label stays readable on the dark sky. */}
+            <p className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.18em]" style={{ color: isSun ? c0 : layout.colorB }}>
               {eyebrow}
             </p>
-            <h3
-              className={`mt-3 font-[family-name:var(--font-display)] text-5xl font-bold leading-[0.95] tracking-[-0.03em] ${building ? "text-white/55" : "text-white"}`}
-            >
+            <h3 className="mt-3 font-[family-name:var(--font-display)] text-5xl font-bold leading-[0.95] tracking-[-0.03em] text-white">
               {title}
             </h3>
-            {building && <BuildingBadge className="mt-3" />}
             <p className="mt-3 text-sm leading-relaxed text-white/60">{pitch}</p>
             <p className="mt-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.12em] text-white/40">
               {statusLine}
@@ -453,9 +472,16 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
           </motion.div>
         </AnimatePresence>
 
-        <div className="mt-6 border-t border-dashed border-white/15 pt-5">{partBody}</div>
+        {isSun ? (
+          <AllWork selectedArea={selection.part} onPick={(i, j) => {
+            onPlanet(i);
+            onPart(j);
+          }} />
+        ) : (
+          <div className="mt-6 border-t border-dashed border-white/15 pt-5">{partBody}</div>
+        )}
 
-        {parts.length > 1 && (
+        {!isSun && parts.length > 1 && (
           <div className="mt-5 flex items-center gap-3">
             <button type="button" onClick={prevPart} aria-label={`Previous ${partWord.toLowerCase()}`} className={btn}>
               <Arrow dir="left" />
@@ -495,7 +521,7 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
               type="button"
               onClick={() => onPlanet(-1)}
               aria-current={isSun ? "true" : undefined}
-              aria-label={`The sun: websites${siteCount ? `, ${siteCount} sites` : ""}`}
+              aria-label={`The sun: all work, ${ALL_PARTS_COUNT} pieces`}
               className="pointer-events-auto relative mr-3 flex items-center gap-2 bg-[#0A0C0F] px-3 py-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.14em] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               style={{ color: isSun ? "#fff" : "rgba(209,26,42,0.9)" }}
             >
@@ -503,10 +529,10 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
                 className="block rounded-full bg-accent transition-all duration-300"
                 style={{ width: isSun ? 11 : 9, height: isSun ? 11 : 9, boxShadow: isSun ? "0 0 16px #D11A2A" : "0 0 8px #D11A2A" }}
               />
-              Sun
-              {siteCount > 0 && <span className="text-white/45">{pad(siteCount)}</span>}
+              All work
+              <span className="text-white/45">{pad(ALL_PARTS_COUNT)}</span>
             </button>
-            {projects.map((p, i) => {
+            {AREAS.map((p, i) => {
               const active = i === selection.planet;
               const col = PLANETS[i]?.colorA ?? "#fff";
               return (
@@ -514,7 +540,7 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
                   key={p.slug}
                   type="button"
                   onClick={() => onPlanet(i)}
-                  aria-label={p.building ? `${p.name} (still being built)` : p.name}
+                  aria-label={`${p.name}, ${p.parts.length} ${p.parts.length === 1 ? "piece" : "pieces"}`}
                   title={p.name}
                   aria-current={active ? "true" : undefined}
                   className="pointer-events-auto relative flex items-center gap-2 bg-[#0A0C0F] px-2.5 py-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.14em] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -530,7 +556,7 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
                       opacity: active ? 1 : 0.6,
                     }}
                   />
-                  {/* With eight planets the names only all fit on wide screens; otherwise just the selected one. */}
+                  {/* With six planets the names only all fit on wide screens; otherwise just the selected one. */}
                   <span className={active ? "" : "hidden xl:inline"}>{p.name}</span>
                 </button>
               );
@@ -553,14 +579,11 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
               <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.16em]" style={{ color: c0 }}>
                 {eyebrow}
               </p>
-              <p
-                className={`mt-1 truncate font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight ${building ? "text-white/55" : "text-white"}`}
-              >
+              <p className="mt-1 truncate font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-white">
                 {title}
               </p>
-              {building && <BuildingBadge className="mx-auto mt-1.5" />}
               <p className="mt-1 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.12em] text-white/40">
-                {isSun ? "Each dot on the ring is a site" : "Planet = project · dots = its parts"}
+                {isSun ? "Each dot on the ring is an area" : "Planet = an area · dots = pieces of work"}
               </p>
             </div>
             <button type="button" onClick={nextPlanet} aria-label="Next planet" className={btn}>
@@ -587,7 +610,7 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
                 className="pointer-events-auto font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.16em] text-white underline decoration-1 underline-offset-4"
                 style={{ textDecorationColor: c0 }}
               >
-                {isSun || cta.external ? cta.label : "Case study"} {cta.external ? "↗" : "→"}
+                {cta.external ? cta.label : "Case study"} {cta.external ? "↗" : "→"}
               </CtaLink>
             )}
           </div>

@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { sites } from "@/lib/content/sites";
 import {
   PLANETS,
   SUN_NODES,
@@ -47,8 +46,8 @@ export function createSystemScreen(): SystemScreen {
 
 /** The node ring leans a little off the orbit plane, so it reads as the sun's own. */
 const NODE_RING_TILT: [number, number, number] = [0.32, 0, 0.14];
-/** No sites listed: the one node is an open slot, drawn pale. */
-const OPEN_SLOT = sites.length === 0;
+/** Drawn pale when the ring is only a placeholder (not used now: one node per area). */
+const OPEN_SLOT = false;
 
 interface SolarSystemProps {
   /** 0 hidden -> 1 visible (crossfades in as the small particles fade out). */

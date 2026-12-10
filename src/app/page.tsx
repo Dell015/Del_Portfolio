@@ -7,7 +7,8 @@ import { SkillsField } from "@/components/skills/SkillsField";
 import { HandRevealSection } from "@/components/resume/HandRevealSection";
 import { Footer } from "@/components/footer/Footer";
 import { HomeView } from "@/components/home/HomeView";
-import { QuickLook } from "@/components/quicklook/QuickLook";
+import { ChapterScroll } from "@/components/ChapterScroll";
+import { MobileHome } from "@/components/mobile/MobileHome";
 import { isEmailConfigured } from "@/lib/email/sendContactEmail";
 import { discoverMomentPhotos } from "@/lib/content/discoverMomentPhotos";
 
@@ -19,9 +20,11 @@ export default async function Home() {
 
   return (
     <HomeView
-      quick={<QuickLook contactEnabled={contactEnabled} photosBySlug={photosBySlug} />}
+      quick={<MobileHome contactEnabled={contactEnabled} photosBySlug={photosBySlug} />}
       full={
         <>
+          {/* Desktop: one scroll gesture = one section. */}
+          <ChapterScroll />
           <AmbientGradient />
           <main id="main" tabIndex={-1} className="outline-none">
             <Hero />
