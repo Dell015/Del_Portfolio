@@ -11,6 +11,7 @@ import { ChapterScroll } from "@/components/ChapterScroll";
 import { MobileHome } from "@/components/mobile/MobileHome";
 import { isEmailConfigured } from "@/lib/email/sendContactEmail";
 import { discoverMomentPhotos } from "@/lib/content/discoverMomentPhotos";
+import { workJsonLd } from "@/lib/structuredData";
 
 export default async function Home() {
   // Resolved on the server so the contact form never renders as live when
@@ -19,24 +20,31 @@ export default async function Home() {
   const photosBySlug = await discoverMomentPhotos();
 
   return (
-    <HomeView
-      quick={<MobileHome contactEnabled={contactEnabled} photosBySlug={photosBySlug} />}
-      full={
-        <>
-          {/* Desktop: one scroll gesture = one section. */}
-          <ChapterScroll />
-          <AmbientGradient />
-          <main id="main" tabIndex={-1} className="outline-none">
-            <Hero />
-            <About />
-            <ProjectsSection />
-            <SkillsField />
-            <Background />
-            <HandRevealSection />
-          </main>
-          <Footer contactEnabled={contactEnabled} />
-        </>
-      }
-    />
+    <>
+      {/* Every project and website as structured data, readable without running the page. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(workJsonLd()).replace(/</g, "\\u003c") }}
+      />
+      <HomeView
+        quick={<MobileHome contactEnabled={contactEnabled} photosBySlug={photosBySlug} />}
+        full={
+          <>
+            {/* Desktop: one scroll gesture = one section. */}
+            <ChapterScroll />
+            <AmbientGradient />
+            <main id="main" tabIndex={-1} className="outline-none">
+              <Hero />
+              <About />
+              <ProjectsSection />
+              <SkillsField />
+              <Background />
+              <HandRevealSection />
+            </main>
+            <Footer contactEnabled={contactEnabled} />
+          </>
+        }
+      />
+    </>
   );
 }
