@@ -56,7 +56,7 @@ export function HeroStatic() {
             className="hero-rise font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.18em] text-text-muted md:text-sm"
             style={{ "--d": "0.15s" } as React.CSSProperties}
           >
-            {site.name} · Cauayan, Isabela
+            {site.name} · Philippines
           </p>
 
           <h1 className="sr-only">{site.name}, full-stack developer: web and mobile apps with Next.js, React, TypeScript and Supabase</h1>

@@ -139,15 +139,15 @@ function timeLine(time: string | null) {
   if (!time) return null;
   const h = hour24(time);
   if (h === null) return null;
-  if (h < 5) return `It's ${time} here in Cauayan, so I'm probably asleep. Leave a message and I'll answer when I'm up.`;
-  if (h < 12) return `Good morning from Cauayan, where it's ${time}.`;
-  if (h < 18) return `Good afternoon from Cauayan, where it's ${time}.`;
-  return `Good evening from Cauayan. It's ${time} here, and I'm probably still coding.`;
+  if (h < 5) return `It's ${time} here in the Philippines, and I'm probably still up. Message me anytime.`;
+  if (h < 12) return `Good morning from the Philippines, where it's ${time}. My inbox is always open.`;
+  if (h < 18) return `Good afternoon from the Philippines, where it's ${time}. Say hi anytime.`;
+  return `Good evening from the Philippines. It's ${time} here, and I'm probably still coding. Message me anytime.`;
 }
 
 /**
  * A short note to whoever is reading, near the end of the page:
- * - first visit: "You're visitor #121." and a line about the time in Cauayan;
+ * - first visit: "You're visitor #121." and a line about the time here;
  * - coming back: "Welcome back, visitor #87." and how many people have been here.
  * Shows nothing until the count is in, so a missing database leaves no gap.
  */

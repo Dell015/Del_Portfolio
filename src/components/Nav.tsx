@@ -152,7 +152,7 @@ export function Nav() {
               <span className="sr-only">, back to top</span>
             </span>
             <span className="mt-1.5 hidden text-[10px] tracking-[0.16em] text-text-muted sm:block">
-              Full-stack dev · Cauayan, PH
+              Full-stack dev · Philippines
             </span>
           </Link>
         </Corner>

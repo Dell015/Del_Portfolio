@@ -47,8 +47,8 @@ const PROMPT = { question: "want to see the source?", cmd: "./source --why" } as
 const HISTORY = [
   {
     tag: "root",
-    text: "From Cauayan, Isabela. Studying in Tuguegarao.",
-    short: "From Cauayan, Isabela.",
+    text: "Based in the Philippines, working with people anywhere.",
+    short: "Based in the Philippines.",
   },
   {
     tag: "learn",
@@ -199,7 +199,7 @@ function Editorial({ p, narrow, short }: { p: MotionValue<number>; narrow: boole
     <div>
       <Beat p={p} at={T.eyebrow}>
         <p className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-text-muted">
-          <span className="text-accent">$</span> whoami · {narrow ? "Cauayan, Isabela" : "CS student · Cauayan, Isabela"}
+          <span className="text-accent">$</span> whoami · {narrow ? "Philippines" : "CS student · Philippines"}
         </p>
       </Beat>
       <h2

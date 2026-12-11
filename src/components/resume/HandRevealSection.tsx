@@ -324,7 +324,7 @@ function HandRevealImmersive({ tier }: { tier: "high" | "low" }) {
               <SideNote p={scrollYProgress} at={0.34} right label="Updated" value="November 2026" detail="Always the latest" />
             </div>
             <div className="w-[calc((50vw-100px-380px)/2-24px)] space-y-7">
-              <SideNote p={scrollYProgress} at={0.42} label="Based in" value="Cauayan, Isabela" detail="Philippines · Remote-friendly" />
+              <SideNote p={scrollYProgress} at={0.42} label="Based in" value="Philippines" detail="UTC+8 · Remote-friendly" />
               <SideNote p={scrollYProgress} at={0.5} label="Status" value={availability.label} detail="Internships and junior roles" live />
             </div>
           </motion.div>

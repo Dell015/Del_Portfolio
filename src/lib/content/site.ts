@@ -4,7 +4,7 @@ import { sites } from "./sites";
 export const site = {
   name: "Randel Serafica",
   identityStatement:
-    "Full-stack developer from Cauayan, Isabela. I build web and mobile apps, from the design to the database.",
+    "Full-stack developer from the Philippines. I build web and mobile apps, from the design to the database.",
   heroQuestion:
     "Developer. Designer. Team lead. Which one are you about to meet?",
   heroCta: "Find out →",
@@ -12,12 +12,12 @@ export const site = {
 
 export const bio = {
   short:
-    "I'm Randel, a full-stack developer and Computer Science student from Cauayan, Isabela. I design and build web and mobile apps, and I've led small teams doing it.",
+    "I'm Randel, a full-stack developer and Computer Science student from the Philippines. I design and build web and mobile apps, and I've led small teams doing it.",
 } as const;
 
 /** Concrete facts shown in About, specifics instead of slogans. */
 export const facts = [
-  "Based in Cauayan, Isabela, Philippines",
+  "Based in the Philippines, remote-friendly",
   "BS Computer Science, University of Saint Louis Tuguegarao (2027)",
   "Team lead in startup competitions and on my thesis",
   "Builds for the Philippine market: local users, local pricing",
@@ -62,7 +62,7 @@ export const resume = {
   meta: "PDF · 1 page · Updated November 2026",
   preview: {
     role: "Full-stack developer",
-    location: "Cauayan, Isabela · Philippines",
+    location: "Philippines",
     blocks: [
       {
         label: "Experience",
@@ -94,6 +94,8 @@ export const footerNav = [
   { label: "About", href: "#about" },
   { label: "Projects", href: "#projects" },
   { label: "Skills", href: "#skills" },
+  { label: "Background", href: "#background" },
+  { label: "Resume", href: "#resume" },
 ] as const;
 
 /** Availability badge. Set `active: false` to render it muted without a pulse. */

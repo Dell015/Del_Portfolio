@@ -8,7 +8,7 @@
  *   {
  *     slug: "cafe-landing",                 // unique, lowercase, no spaces
  *     title: "Café landing page",           // what you built, in plain words
- *     client: "Local café, Cauayan",        // who it's for (a name only if they're OK with it)
+ *     client: "Local café",        // who it's for (a name only if they're OK with it)
  *     year: "2026",
  *     kind: "Landing page",                 // Landing page · Portfolio · Business site · Event site
  *     tag: "Commission",                    // optional: Commission · Concept · Own project · Volunteer
@@ -38,7 +38,7 @@ export const sites: Site[] = [
   {
     slug: "franciscos-coffee",
     title: "Francisco's Coffee House",
-    client: "Café, Tuguegarao City",
+    client: "Café",
     year: "2026",
     kind: "Business site",
     tag: "Concept",
@@ -50,7 +50,7 @@ export const sites: Site[] = [
   {
     slug: "black-bear",
     title: "Black Bear Kitchen + Coffee",
-    client: "Café with seven branches, Isabela and Cagayan",
+    client: "Café with seven branches",
     year: "2026",
     kind: "Business site",
     tag: "Concept",
@@ -62,7 +62,7 @@ export const sites: Site[] = [
   {
     slug: "maximilian-hotel",
     title: "The Maximilian Hotel",
-    client: "Hotel, Cauayan City",
+    client: "Hotel",
     year: "2026",
     kind: "Business site",
     tag: "Concept",
@@ -74,7 +74,7 @@ export const sites: Site[] = [
   {
     slug: "torre-de-jardin",
     title: "Torre de Jardin",
-    client: "Villas, resort & event place, Naguilian, Isabela",
+    client: "Villas, resort & event place",
     year: "2026",
     kind: "Business site",
     tag: "Concept",
@@ -97,7 +97,7 @@ export const sites: Site[] = [
   {
     slug: "supreme-autospa",
     title: "Supreme AutoSpa",
-    client: "Car wash & detailing shop, Cauayan",
+    client: "Car wash & detailing shop",
     year: "2026",
     kind: "Business site",
     tag: "Concept",

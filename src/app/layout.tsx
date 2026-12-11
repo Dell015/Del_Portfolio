@@ -50,7 +50,7 @@ const instrumentSerif = localFont({
 
 const TITLE = "Randel Serafica | Full-Stack Developer";
 const DESCRIPTION =
-  "Randel Serafica is a full-stack developer and Computer Science student from Cauayan, Isabela, building web and mobile apps with Next.js, React, TypeScript and Supabase.";
+  "Randel Serafica is a full-stack developer and Computer Science student from the Philippines, building web and mobile apps with Next.js, React, TypeScript and Supabase.";
 
 export const metadata: Metadata = {
   ...(SITE_URL ? { metadataBase: new URL(SITE_URL) } : {}),
@@ -98,8 +98,6 @@ const personJsonLd = {
   sameAs: [contact.github, contact.linkedin, contact.facebook],
   address: {
     "@type": "PostalAddress",
-    addressLocality: "Cauayan",
-    addressRegion: "Isabela",
     addressCountry: "PH",
   },
   alumniOf: {

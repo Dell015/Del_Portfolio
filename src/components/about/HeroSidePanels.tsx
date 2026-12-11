@@ -8,7 +8,7 @@ import { CyclingText } from "@/components/hero/CyclingText";
 
 /**
  * The two side panels of the hero. Each is a small "instrument": a mono label, a
- * thin rule that draws toward the portrait, real facts (a live Cauayan clock,
+ * thin rule that draws toward the portrait, real facts (a live Philippine clock,
  * counted-up numbers, the stack), and ways to reach Randel without scrolling.
  *
  * Sizes and positions are driven by the parent so the existing scroll exits
@@ -17,8 +17,8 @@ import { CyclingText } from "@/components/hero/CyclingText";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/** Cauayan City, Isabela. */
-const COORDS = "16.93°N 121.77°E";
+/** Where and when, without pinning down a town. */
+const COORDS = "Philippines · UTC+8";
 
 const STACK = ["React", "Next.js", "TypeScript", "Flutter", "Supabase", "Python", "C#", "Figma"] as const;
 
@@ -104,7 +104,7 @@ export function TopRightPanel({ delay, style }: { delay: number; style: { y: Mot
         I&apos;m a <CyclingText inline fit />
       </p>
       <p className="mt-2 font-[family-name:var(--font-body)] text-[15px] leading-relaxed text-text">
-        CS student from Cauayan, Isabela. I build web and mobile apps, from the design to the database.
+        CS student from the Philippines. I build web and mobile apps, from the design to the database.
       </p>
 
       <div className="mt-4 flex items-center justify-end gap-3 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.1em] text-text-muted">
@@ -112,7 +112,7 @@ export function TopRightPanel({ delay, style }: { delay: number; style: { y: Mot
           open to work
         </span>
         <span aria-hidden="true">·</span>
-        <span className="tabular-nums" aria-label="Local time in Cauayan">
+        <span className="tabular-nums" aria-label="Local time in the Philippines">
           {clock ?? "--:--:--"} PHT
         </span>
       </div>

@@ -62,3 +62,13 @@ export const ALSO_USED_ICONS: Record<string, ReactNode> = {
   Photoshop: <TbBrandAdobePhotoshop />,
   Netlify: <SiNetlify />,
 };
+
+/** Logos for the footer's "built with" list (lib/content/site.ts builtWith), keyed by name. */
+export const BUILT_WITH_ICONS: Record<string, ReactNode> = {
+  "Next.js": <SiNextdotjs />,
+  React: <SiReact />,
+  TypeScript: <SiTypescript />,
+  "Three.js": <SiThreedotjs />,
+  "Tailwind CSS": <SiTailwindcss />,
+  "Framer Motion": <SiFramer />,
+};
