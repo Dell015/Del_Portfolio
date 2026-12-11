@@ -56,6 +56,12 @@ export default function PrivacyPage() {
             The site uses Vercel Web Analytics to count page views. It doesn&apos;t use cookies and doesn&apos;t
             identify you; I only see totals like how many people visited and which pages they opened.
           </p>
+          <p>
+            The visitor number in the footer is counted with Upstash Redis in a way that can&apos;t identify you: it
+            keeps only a statistical summary, not your IP address or anything that could be traced back to you. To
+            stop people inflating the number, a scrambled version of your IP address is also kept for one day, then
+            deleted.
+          </p>
           <p>Like any website host, Vercel also keeps short-lived server logs to keep the site running.</p>
         </Block>
         <Block n="03" title="Your browser">

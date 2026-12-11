@@ -5,6 +5,7 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 import { Nav } from "@/components/Nav";
 import { PageTransition } from "@/components/PageTransition";
 import Script from "next/script";
+import { VisitCounter } from "@/components/visitors/VisitCounter";
 import { contact, site } from "@/lib/content/site";
 import { SITE_URL } from "@/lib/siteUrl";
 import "./globals.css";
@@ -162,6 +163,8 @@ export default function RootLayout({
         {/* Vercel Web Analytics: page views only, no cookies, nothing personal. The script
             only exists on Vercel deployments, so it isn't loaded in local dev. */}
         {process.env.VERCEL === "1" && <Script src="/_vercel/insights/script.js" strategy="afterInteractive" />}
+        {/* The public visitor counter (see app/api/visit). */}
+        <VisitCounter />
       </body>
     </html>
   );
