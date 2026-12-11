@@ -265,7 +265,6 @@ function HandRevealImmersive({ tier }: { tier: "high" | "low" }) {
   const handsScale = useTransform(scrollYProgress, [0, 1], [1, 1]);
   const flashOpacity = useTransform(scrollYProgress, [0, 0.5, 0.56, 0.7, 1], [0, 0, 0.7, 0, 0]);
   const flashScale = useTransform(scrollYProgress, [0, 0.5, 0.7, 1], [0.4, 0.4, 2.4, 2.4]);
-  const eyebrowOpacity = useTransform(scrollYProgress, [0, 0.06, 0.45, 0.55, 1], [0, 1, 1, 0, 0]);
 
   if (failed) return <HandRevealStatic />;
 
@@ -294,13 +293,6 @@ function HandRevealImmersive({ tier }: { tier: "high" | "low" }) {
         {/* Overlay content. The wrapper ignores pointer events so it never
             swallows scroll; the button re-enables them on itself. */}
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">
-          <motion.p
-            className="absolute top-[18%] font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.18em] text-accent"
-            style={{ opacity: eyebrowOpacity }}
-          >
-            {resume.eyebrow}
-          </motion.p>
-
           {/* Contact flash, a soft ring that opens where the fingertips meet */}
           <motion.div
             aria-hidden="true"

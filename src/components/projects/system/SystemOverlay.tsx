@@ -82,8 +82,8 @@ function ExitButton({
           </span>
         </span>
         <span className="block">
-          <span className="block font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.18em] text-white/50 lg:text-[10px]">
-            {up ? "01 · Back up" : "03 · Next"}
+          <span className="block text-[11px] text-white/50 lg:text-[12px]">
+            {up ? "Back up to" : "Next up"}
           </span>
           <span className="mt-0.5 block font-[family-name:var(--font-display)] text-[15px] font-bold leading-none tracking-[-0.01em] text-white lg:text-[18px]">
             {up ? "About" : "Skills"}
@@ -262,14 +262,11 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
   const partWord = isSun ? "Area" : "Piece";
 
   // Heading for the selected body.
-  const eyebrow = isSun
-    ? `The sun · ${pad(total)} areas · ${pad(ALL_PARTS_COUNT)} pieces`
-    : `Planet ${pad(selection.planet + 1)} / ${pad(total)}`;
   const title = isSun ? "All work" : area.name;
   const pitch = isSun ? "Every piece of work in one list. Pick one to fly to it." : area.pitch;
   const statusLine = isSun
-    ? "Each dot on the ring is an area"
-    : `${parts.length} ${parts.length === 1 ? "piece" : "pieces"} of work`;
+    ? `${total} areas and ${ALL_PARTS_COUNT} pieces of work. Each dot on the ring is an area.`
+    : `${parts.length} ${parts.length === 1 ? "piece" : "pieces"} of work, planet ${selection.planet + 1} of ${total}.`;
   // The column's main link belongs to the selected piece: its case study or the site itself.
   const cta = isSun ? null : (part?.link ?? null);
 
@@ -357,9 +354,9 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
         exit={{ opacity: 0, y: -4 }}
         transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       >
-        <div className="flex items-center justify-between gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.16em]">
+        <div className="flex items-center justify-between gap-3 text-[12px]">
           <span className="text-white/45">
-            {`${partWord} ${pad(selection.part + 1)} / ${pad(parts.length)}`}
+            {`${partWord} ${selection.part + 1} of ${parts.length}`}
           </span>
           {part.stage && <span style={{ color: c1 }}>[ {part.stage} ]</span>}
         </div>
@@ -367,7 +364,7 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
           {part.name}
         </p>
         {part.meta && (
-          <p className="mt-1.5 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.12em] text-white/50">
+          <p className="mt-1.5 text-[12px] text-white/50">
             {part.meta}
           </p>
         )}
@@ -469,15 +466,11 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
             exit={{ opacity: 0, x: -6 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
           >
-            {/* The lighter planet colour, so the label stays readable on the dark sky. */}
-            <p className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.18em]" style={{ color: isSun ? c0 : layout.colorB }}>
-              {eyebrow}
-            </p>
-            <h3 className="mt-3 font-[family-name:var(--font-display)] text-5xl font-bold leading-[0.95] tracking-[-0.03em] text-white">
+            <h3 className="font-[family-name:var(--font-display)] text-5xl font-bold leading-[0.95] tracking-[-0.03em] text-white">
               {title}
             </h3>
             <p className="mt-3 text-sm leading-relaxed text-white/60">{pitch}</p>
-            <p className="mt-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.12em] text-white/40">
+            <p className="mt-3 text-[12px] text-white/40">
               {statusLine}
             </p>
           </motion.div>
@@ -607,14 +600,11 @@ export function SystemOverlay({ visible, selection, onPlanet, onPart, screenRef,
               <Arrow dir="left" />
             </button>
             <div className="min-w-0 text-center">
-              <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.16em]" style={{ color: c0 }}>
-                {eyebrow}
-              </p>
-              <p className="mt-1 truncate font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-white">
+              <p className="truncate font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-white">
                 {title}
               </p>
-              <p className="mt-1 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.12em] text-white/40">
-                {isSun ? "Each dot on the ring is an area" : "Planet = an area · dots = pieces of work"}
+              <p className="mt-1 text-[11px] text-white/40">
+                {isSun ? "Each dot on the ring is an area" : `Planet ${selection.planet + 1} of ${total} · dots are pieces of work`}
               </p>
             </div>
             <button type="button" onClick={nextPlanet} aria-label="Next planet" className={btn}>

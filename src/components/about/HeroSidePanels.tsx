@@ -98,7 +98,6 @@ export function TopRightPanel({ delay, style }: { delay: number; style: { y: Mot
       transition={{ duration: 0.6, delay, ease: EASE }}
       style={style}
     >
-      <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.24em] text-accent">[ 01 / profile ]</p>
       <Rule delay={delay + 0.2} align="right" />
       <p className="mt-3 font-[family-name:var(--font-display)] text-[28px] font-semibold leading-tight tracking-tight text-text">
         I&apos;m a <CyclingText inline fit />
@@ -191,9 +190,6 @@ export function PortraitFrame({ delay, opacity }: { delay: number; opacity: Moti
         <span className={`${corner} right-0 top-0 border-r border-t`} />
         <span className={`${corner} bottom-0 left-0 border-b border-l`} />
         <span className={`${corner} bottom-0 right-0 border-b border-r`} />
-        <span className="absolute -bottom-6 left-0 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-text-muted/80">
-          fig. 01 / randel serafica
-        </span>
         <span className="absolute -bottom-6 right-0 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-text-muted/80">
           scroll ↓
         </span>

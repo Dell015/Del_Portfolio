@@ -74,9 +74,6 @@ export function ProjectSphereSection() {
             className="pointer-events-none fixed inset-0 z-[15] flex flex-col items-center justify-center"
             style={{ opacity: headingOpacity, visibility: headingOpacity > 0 ? "visible" : "hidden" }}
           >
-            <p className="mb-4 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.18em] text-accent">
-              Projects
-            </p>
             <p className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-text md:text-5xl lg:text-6xl">
               Things I&apos;ve <span className="text-accent">built.</span>
             </p>

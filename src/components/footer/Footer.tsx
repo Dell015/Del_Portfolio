@@ -139,16 +139,6 @@ export function Footer({ contactEnabled = false }: FooterProps) {
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-14 md:gap-16">
         {/* ══ STATEMENT, the one thing this page should end on ══ */}
         <div className="flex flex-col gap-8 md:gap-10">
-          <motion.p
-            className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.25em] text-accent"
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {contactForm.eyebrow}
-          </motion.p>
-
           <h2 className="sr-only">{footerContent.personalityLine}</h2>
           <div aria-hidden="true" className="font-[family-name:var(--font-display)] text-[clamp(2.6rem,8.4vw,7.5rem)] font-bold leading-[0.98] tracking-tighter text-text">
             <MaskedHeading as="h3">Let&apos;s build</MaskedHeading>
@@ -185,15 +175,7 @@ export function Footer({ contactEnabled = false }: FooterProps) {
           {/* Right column, socials. Vertical stack rather than a horizontal row:
               four icon+value pairs would wrap badly in a narrow column. */}
           <div className="flex flex-col items-center md:items-start">
-            <motion.p
-              className="mb-5 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.25em] text-text-muted"
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            >
-              Elsewhere
-            </motion.p>
+            <p className="mb-5 text-sm text-text-muted">Or find me here:</p>
 
             <ul className={`grid w-full gap-2.5 ${contactEnabled ? "max-w-sm" : "sm:grid-cols-3"}`}>
               {SOCIALS.filter((x) => x.label !== "Email").map(({ label, value, href, Icon, external }, i) => (
