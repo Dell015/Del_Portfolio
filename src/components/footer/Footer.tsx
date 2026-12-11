@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { VisitorCount } from "@/components/visitors/VisitCounter";
+import { VisitorGreeting } from "@/components/visitors/VisitCounter";
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { FiArrowUpRight, FiFacebook, FiGithub, FiLinkedin, FiMail, FiPhone } from "react-icons/fi";
@@ -240,6 +240,9 @@ export function Footer({ contactEnabled = false }: FooterProps) {
 
         <Divider />
 
+        {/* ══ A note to the visitor: their number and the time here ══ */}
+        <VisitorGreeting className="mb-10 md:mb-12" />
+
         {/* ══ ROW 2, Quick nav (left) / availability (right) ══ */}
         <div className="flex flex-col items-center gap-8 md:flex-row md:justify-between md:gap-6">
           <nav aria-label="Footer">
@@ -320,7 +323,6 @@ export function Footer({ contactEnabled = false }: FooterProps) {
           >
             © {new Date().getFullYear()} {site.name}
             <span className="mx-2 text-border">·</span>
-            <VisitorCount after={<span className="mx-2 text-border">·</span>} />
             <Link href="/privacy" className="underline decoration-border underline-offset-4 transition-colors hover:text-text">
               Privacy
             </Link>

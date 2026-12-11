@@ -53,20 +53,27 @@ function fingerprint(ip: string, userAgent: string) {
  */
 const MAX_NEW_PER_IP_PER_DAY = 5;
 
-/** Counts a visit. Returns the new total, or null when not counted (not set up, spam, error). */
-export async function recordVisit(ip: string, userAgent: string): Promise<number | null> {
+/**
+ * Counts a visit. Returns the total and whether this visitor was new (then the total is
+ * their visitor number), or null when it couldn't be counted (not set up, error).
+ */
+export async function recordVisit(ip: string, userAgent: string): Promise<{ total: number; isNew: boolean } | null> {
   const ipKey = `portfolio:guard:${fingerprint(ip, "")}`;
   const guard = await pipeline([
     ["INCR", ipKey],
     ["EXPIRE", ipKey, 86400],
   ]);
   if (!guard) return null;
-  if (Number(guard[0]) > MAX_NEW_PER_IP_PER_DAY) return getVisitorCount();
+  if (Number(guard[0]) > MAX_NEW_PER_IP_PER_DAY) {
+    const total = await getVisitorCount();
+    return total === null ? null : { total, isNew: false };
+  }
   const out = await pipeline([
     ["PFADD", KEY, fingerprint(ip, userAgent)],
     ["PFCOUNT", KEY],
   ]);
-  return out ? Number(out[1]) : null;
+  // PFADD answers 1 when the count moved, which is (almost always) a new visitor.
+  return out ? { total: Number(out[1]), isNew: Number(out[0]) === 1 } : null;
 }
 
 /** The current total of unique visitors, or null if it can't be read. */

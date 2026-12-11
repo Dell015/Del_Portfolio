@@ -126,40 +126,39 @@ export function TopRightPanel({ delay, style }: { delay: number; style: { y: Mot
 export function BottomLeftPanel({ delay, style }: { delay: number; style: { y: MotionValue<number>; opacity: MotionValue<number> } }) {
   return (
     <motion.div
-      className="absolute bottom-[17%] left-6 z-[3] w-[290px] lg:left-10 lg:w-[320px]"
+      // Sits above the corner menu (about 11rem tall) with room to breathe; on short
+      // screens a little lower and without the ticker, so it clears the big headline too.
+      className="absolute bottom-[13.5rem] left-6 z-[3] w-[290px] lg:left-10 lg:w-[330px] [@media(min-height:860px)]:bottom-[max(17%,15.5rem)]"
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, delay, ease: EASE }}
       style={style}
     >
-      <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.24em] text-accent">[ 02 / record ]</p>
-      <Rule delay={delay + 0.2} align="left" />
-
-      <dl className="mt-3 grid grid-cols-3 gap-4">
+      <dl className="grid grid-cols-3 gap-x-6">
         {[
-          { to: 4, label: "products designed", suffix: "", pad: 2 },
-          { to: 2, label: "competition placements", suffix: "", pad: 2 },
-          { to: 5, label: "people, largest team led", suffix: "", pad: 2 },
+          { to: 4, label: "Products designed", suffix: "", pad: 2 },
+          { to: 2, label: "Competition placements", suffix: "", pad: 2 },
+          { to: 5, label: "Largest team I've led", suffix: "", pad: 2 },
         ].map((s, i) => (
           <div key={s.label}>
             <dd className="font-[family-name:var(--font-display)] text-4xl font-bold leading-none tabular-nums text-text">
               <CountUp to={s.to} delay={delay + 0.35 + i * 0.12} pad={s.pad} suffix={s.suffix} />
             </dd>
-            <dt className="mt-1.5 font-[family-name:var(--font-mono)] text-[9.5px] uppercase leading-snug tracking-[0.12em] text-text-muted">
+            <dt className="mt-2 text-[12px] leading-snug text-text-muted">
               {s.label}
             </dt>
           </div>
         ))}
       </dl>
 
-      <p className="mt-4 font-[family-name:var(--font-serif)] text-base italic leading-snug text-text-muted">
+      <p className="mt-6 font-[family-name:var(--font-serif)] text-base italic leading-snug text-text-muted">
         Web and mobile, front end to back end.
       </p>
 
       {/* Stack ticker */}
       <div
         aria-label={`Stack: ${STACK.join(", ")}`}
-        className="relative mt-4 overflow-hidden border-y border-white/10 py-1.5 [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]"
+        className="relative mt-5 hidden overflow-hidden border-y border-white/10 py-2 [@media(min-height:860px)]:block [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]"
       >
         <div className="hero-ticker flex w-max gap-6 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-text-muted" aria-hidden="true">
           {[...STACK, ...STACK].map((t, i) => (

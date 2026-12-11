@@ -3,8 +3,9 @@
  *
  *   GET  → { total }  The number for the footer. Cached at the edge for a minute, so
  *                     the footer never hits the database more than about once a minute.
- *   POST → { total }  Counts this visitor (once per browser tab session, see
- *                     components/VisitCounter.tsx).
+ *   POST → { total, isNew }  Counts this visitor (once per browser tab session, see
+ *                     components/visitors/VisitCounter.tsx). `isNew`: this was their first
+ *                     visit, so `total` is their visitor number.
  *
  * Defences against inflating the number, since anyone can call this:
  *   1. Only the live site counts: previews and local dev never write.
@@ -56,6 +57,6 @@ export async function POST(req: NextRequest) {
   if (!limit.allowed) return json({ total: null }, { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } });
 
   // 4 and 5 happen inside recordVisit.
-  const total = await recordVisit(ip, ua);
-  return json({ total }, { headers: { "Cache-Control": "no-store" } });
+  const result = await recordVisit(ip, ua);
+  return json(result ?? { total: null }, { headers: { "Cache-Control": "no-store" } });
 }
