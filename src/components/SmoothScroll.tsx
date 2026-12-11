@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState, useCallback, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
+import { CHAPTER_IDS, chapterAt, type ChapterId } from "@/lib/scroll/chapters";
 
 /**
  * Scroll context: exposes current page index, scroll progress, and lock state.
@@ -41,12 +42,16 @@ function subscribeScroll(cb: () => void) {
 let _pinEl: HTMLElement | null = null;
 
 /**
- * Set while the site itself is carrying the page somewhere (a nav link, a section
- * button), so scroll-triggered behaviour such as the solar system's lock lets it pass.
+ * Set while the site itself is carrying the page somewhere, so scroll-triggered
+ * behaviour such as the solar system's lock lets it pass.
+ * - `until`: any site-driven move, including the one-gesture chapter glides.
+ * - `jumpUntil`: only jumps (menu links, section links, a link in the address bar,
+ *   keyboard focus). These skip the black hole burst and land on the finished scene;
+ *   an ordinary scroll from About to Projects still plays it.
  */
-export const navTransit = { until: 0 };
+export const navTransit = { until: 0, jumpUntil: 0 };
 function markNavTransit() {
-  navTransit.until = performance.now() + 2000;
+  navTransit.until = navTransit.jumpUntil = performance.now() + 2000;
 }
 /** The smooth-scroll engine for the page container (null on the server, with reduced
  *  motion, or before mount). */
@@ -58,7 +63,7 @@ export function getLenis(): Lenis | null {
 }
 
 /** Section ids a link like "/#skills" can point at. "#contact" is an alias for the footer. */
-const LINKABLE = new Set(["about", "projects", "skills", "background", "resume", "footer"]);
+const LINKABLE = new Set(["hero", "about", "projects", "skills", "background", "resume", "footer"]);
 function resolveHash(raw: string): string | null {
   const id = raw === "contact" ? "footer" : raw;
   return LINKABLE.has(id) ? id : null;
@@ -71,6 +76,19 @@ export function landingFor(id: string): HTMLElement | null {
   return document.getElementById(id);
 }
 
+/**
+ * Where a section link lands, in px: the same resting spot the chapter scrolling uses.
+ * For About that's the built spread with its text, not the section's top (which is the
+ * bare black hole before any text appears). Null when it can't be worked out.
+ */
+function restingSpot(el: HTMLElement): number | null {
+  const container = _lenis?.options.wrapper;
+  if (!(container instanceof HTMLElement)) return null;
+  const id = el.id === "projects-sphere" ? "projects" : el.id;
+  if (!(CHAPTER_IDS as readonly string[]).includes(id)) return null;
+  return chapterAt(container, id as ChapterId)?.y ?? null;
+}
+
 /** Glide the page to an element: eased by Lenis when it runs, the browser's smooth scroll otherwise. */
 function glideTo(el: HTMLElement) {
   if (!_lenis) {
@@ -80,7 +98,7 @@ function glideTo(el: HTMLElement) {
   // Leaving a lock (the solar system): start Lenis now. Starting it later, when the
   // lock lets go mid-glide, would reset it and cancel the glide.
   if (_lenis.isStopped) _lenis.start();
-  _lenis.scrollTo(el, { duration: 1.1, force: true });
+  _lenis.scrollTo(restingSpot(el) ?? el, { duration: 1.1, force: true });
 }
 
 export function registerScrollPin(el: HTMLElement | null) {

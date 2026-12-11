@@ -144,7 +144,7 @@ function Hero() {
             Full-stack developer.
           </p>
           <p className={`mt-1 ${display} text-[clamp(1.25rem,5vw,1.8rem)] font-medium text-white/60`}>
-            I&apos;m a <CyclingText tone="text-[#ff5a66]" inline />
+            I&apos;m a <CyclingText tone="text-[#ff5a66]" inline fit />
           </p>
           <p className="mt-5 max-w-md text-[16px] leading-relaxed text-white/70">{bio.short}</p>
         </Reveal>

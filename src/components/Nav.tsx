@@ -19,6 +19,7 @@ import { availability, footer as footerContent } from "@/lib/content/site";
  */
 
 const NAV_LINKS = [
+  { n: "00", label: "Home", href: "/#hero" },
   { n: "01", label: "About", href: "/#about" },
   { n: "02", label: "Projects", href: "/#projects" },
   { n: "03", label: "Skills", href: "/#skills" },
@@ -196,7 +197,7 @@ export function Nav() {
         <Corner pos="bl" className="hidden md:block">
           <nav aria-label="Main navigation">
             <ul className="space-y-[7px]">
-              {NAV_LINKS.map((l) => {
+              {[...NAV_LINKS, { n: "06", ...CONTACT_LINK }].map((l) => {
                 const on = isActive(l.href);
                 return (
                   <li key={l.href}>

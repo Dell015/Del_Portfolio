@@ -321,7 +321,8 @@ export function ChapterScroll() {
       if (onScreen && chapters[here]?.id === c.id && !heldBySystem()) return;
       const elTop = r.top - cTop + container.scrollTop;
       const y = c.end > c.y ? Math.max(c.y, Math.min(c.end, elTop - vh * 0.35)) : c.y;
-      navTransit.until = performance.now() + 2000; // set now, before the lock can pull back
+      // A jump: set now, before the lock can pull back; it also skips the black hole burst.
+      navTransit.until = navTransit.jumpUntil = performance.now() + 2000;
       glideEnd = 0;
       glide(y, 0.7);
     };

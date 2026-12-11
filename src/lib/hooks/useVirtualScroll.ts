@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useEffect, useCallback, useState } from "react";
-import { useScrollProgress, useSnapScroll } from "@/components/SmoothScroll";
+import { navTransit, useScrollProgress, useSnapScroll } from "@/components/SmoothScroll";
 import { resetBloom, startBloom } from "@/lib/swirl";
 
 // ─── Phase Budgets (px of virtual scroll per phase) ─────────────────────────
@@ -24,6 +24,11 @@ export const TOTAL_BUDGET =
 
 // Scroll progress threshold to enter the locked zone
 export const LOCK_TRIGGER = 1.8;
+
+/** True while the page is jumping to a menu link, not being scrolled by the visitor. */
+function passingThrough() {
+  return performance.now() < navTransit.jumpUntil;
+}
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -266,6 +271,16 @@ export function useVirtualScroll(enabled: boolean = true): VirtualScrollState {
     }
 
     if (sequenceComplete.current) return;
+
+    // On a menu link: skip the burst and don't hold the page, so the glide carries on to
+    // wherever the link points.
+    if (!_pinned && scrollProgress >= LOCK_TRIGGER && !hasEnteredZone.current && passingThrough()) {
+      cancelAnimationFrame(rewindRaf.current);
+      hasEnteredZone.current = true;
+      applyPhases(TOTAL_BUDGET);
+      sequenceComplete.current = true;
+      return;
+    }
 
     if (!_pinned && scrollProgress >= LOCK_TRIGGER && !hasEnteredZone.current) {
       // Entering the zone, lock scroll (and stop any rewind still in flight)

@@ -7,7 +7,7 @@ import { stats } from "@/lib/content/site";
 import { EASE } from "@/components/motion/tokens";
 import { useModeStore } from "@/lib/store/mode";
 import { useDeviceCapability } from "@/lib/hooks/useDeviceCapability";
-import { registerScrollPin, useSnapScroll } from "@/components/SmoothScroll";
+import { navTransit, registerScrollPin, useSnapScroll } from "@/components/SmoothScroll";
 import { swirlState, resetSwirl } from "@/lib/swirl";
 import { igniteSequence, resetSequence, setSequencePinned } from "@/lib/hooks/useVirtualScroll";
 import { NARROW_LAYOUT, WIDE_LAYOUT } from "@/components/blackhole/layouts";
@@ -435,8 +435,9 @@ function PinnedAbout() {
       swirlState.compress = collapse;
       if (fired && !ignited.current) {
         ignited.current = true;
-        // Arriving from well above the collapse in one step (a jump, not a scroll) means it was never seen.
-        igniteSequence(lastV.current < 0.9);
+        // Arriving from well above the collapse in one step (a jump, not a scroll), or passing
+        // through on a menu link, means the burst isn't wanted: go straight to the finished state.
+        igniteSequence(lastV.current < 0.9 || performance.now() < navTransit.jumpUntil);
         animate(bgA, 0, { duration: 0.5, ease: "easeOut" });
         animate(layerA, 0, { duration: 0.28, ease: "easeOut" });
       } else if (!fired && v < 0.96 && ignited.current) {
