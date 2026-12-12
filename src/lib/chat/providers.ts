@@ -46,7 +46,7 @@ const KNOWN: Record<string, () => Provider> = {
     key: process.env.GROQ_API_KEY,
     model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
     // gpt-oss thinks before it answers. Keep that short and out of the reply.
-    extra: { temperature: 0.4, reasoning_effort: "low", include_reasoning: false },
+    extra: { temperature: 0.6, reasoning_effort: "low", include_reasoning: false },
   }),
   gemini: () => ({
     id: "gemini",

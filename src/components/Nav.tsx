@@ -70,6 +70,7 @@ export function Nav() {
   const chatAvailable = useChatStore((s) => s.available);
   const chatOpen = useChatStore((s) => s.open);
   const toggleChat = useChatStore((s) => s.toggle);
+  const [chatHint, setChatHint] = useState(false);
 
   // Scroll readout, written straight to the DOM (no re-render per scroll frame).
   const { scrollYProgress } = useScroll({ container: containerRef });
@@ -95,6 +96,29 @@ export function Nav() {
 
   // Hidden while the immersive intro holds the page; always there otherwise.
   const visible = !scrollLocked || menuOpen;
+
+  // The chat hint: shown once per tab, a moment after the top bar appears, for a few seconds.
+  useEffect(() => {
+    if (!chatAvailable || !visible) return;
+    try {
+      if (sessionStorage.getItem("chat:hinted")) return;
+    } catch {
+      return;
+    }
+    const show = setTimeout(() => {
+      setChatHint(true);
+      try {
+        sessionStorage.setItem("chat:hinted", "1");
+      } catch {
+        /* fine */
+      }
+    }, 2500);
+    const hide = setTimeout(() => setChatHint(false), 9500);
+    return () => {
+      clearTimeout(show);
+      clearTimeout(hide);
+    };
+  }, [chatAvailable, visible]);
 
   useEffect(() => {
     const onResize = () => window.innerWidth >= 768 && setMenuOpen(false);
@@ -165,18 +189,47 @@ export function Nav() {
         <Corner pos="tr">
           {/* Opens "Randel's AI" (components/chat/AskRandel.tsx). Phones get a pill at the bottom instead. */}
           {chatAvailable && (
-            <button
-              type="button"
-              onClick={toggleChat}
-              aria-expanded={chatOpen}
-              aria-controls="ask-randel"
-              className={`mr-7 hidden items-center gap-1.5 border-b pb-1 ${mono} text-[11px] tracking-[0.12em] transition-colors md:inline-flex ${focus} ${
-                chatOpen ? "border-accent text-white" : "border-transparent text-text-muted hover:text-white"
-              }`}
-            >
-              <span className="text-accent">$</span> ask randel
-              <span aria-hidden="true" className="chat-caret -ml-1.5">_</span>
-            </button>
+            <span className="relative mr-6 hidden align-middle md:inline-block">
+              <button
+                type="button"
+                onClick={() => {
+                  setChatHint(false);
+                  toggleChat();
+                }}
+                aria-expanded={chatOpen}
+                aria-controls="ask-randel"
+                className={`inline-flex items-center gap-2 border px-3 py-1.5 ${mono} text-[11px] tracking-[0.12em] text-white transition-colors ${focus} ${
+                  chatOpen ? "border-accent bg-accent/15" : "border-white/30 bg-white/[0.05] hover:border-accent hover:bg-accent/10"
+                }`}
+              >
+                {/* A live dot, so it reads as something you can talk to. */}
+                <span aria-hidden="true" className="relative flex h-1.5 w-1.5">
+                  <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-75 motion-reduce:animate-none" />
+                  <span className="relative h-1.5 w-1.5 rounded-full bg-accent" />
+                </span>
+                <span>
+                  <span className="text-accent">$</span> ask randel
+                  <span aria-hidden="true" className="chat-caret">_</span>
+                </span>
+                <span className="border-l border-white/20 pl-2 text-[9px] tracking-[0.16em] text-white/60">AI</span>
+              </button>
+              {/* Once per tab: a short hint under the button a moment after the page settles. */}
+              <AnimatePresence>
+                {chatHint && !chatOpen && (
+                  <motion.span
+                    role="status"
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.35 }}
+                    className={`pointer-events-none absolute right-0 top-[calc(100%+10px)] z-10 whitespace-nowrap border border-white/15 bg-[#0b0c0e] px-3 py-2 text-left shadow-[0_8px_24px_rgba(0,0,0,0.6)] ${mono} text-[10px] tracking-[0.08em] text-white/80`}
+                  >
+                    <span aria-hidden="true" className="absolute -top-[5px] right-8 h-2.5 w-2.5 rotate-45 border-l border-t border-white/15 bg-[#0b0c0e]" />
+                    Ask me anything about my work
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </span>
           )}
           {/* A plain <a> on purpose, like the section links: it jumps to #footer on the home page. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}

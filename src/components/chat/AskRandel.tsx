@@ -285,9 +285,15 @@ export function AskRandel() {
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-controls="ask-randel"
-        className={`${open ? "invisible" : ""} fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-50 inline-flex min-h-[44px] items-center gap-2 border border-white/20 bg-[#0d0e11]/90 px-4 ${mono} text-[12px] tracking-[0.08em] text-white shadow-[0_8px_30px_rgba(0,0,0,0.5)] backdrop-blur md:hidden ${focus}`}
+        className={`${open ? "invisible" : ""} fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-50 inline-flex min-h-[44px] items-center gap-2.5 border border-white/30 bg-[#0d0e11]/90 px-4 ${mono} text-[12px] tracking-[0.08em] text-white shadow-[0_8px_30px_rgba(0,0,0,0.5)] backdrop-blur md:hidden ${focus}`}
       >
-        <span className="text-accent">$</span> ask randel<span aria-hidden="true" className="chat-caret -ml-1.5">_</span>
+        <span aria-hidden="true" className="relative flex h-1.5 w-1.5">
+          <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-75 motion-reduce:animate-none" />
+          <span className="relative h-1.5 w-1.5 rounded-full bg-accent" />
+        </span>
+        <span>
+          <span className="text-accent">$</span> ask randel<span aria-hidden="true" className="chat-caret">_</span>
+        </span>
       </button>
 
       <AnimatePresence>
