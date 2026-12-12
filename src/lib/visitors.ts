@@ -6,45 +6,20 @@
  * The only other key is a per-day spam guard keyed by a salted hash, which expires
  * after a day.
  *
- * Env vars, from either setup:
- *   - Vercel dashboard → Storage → Upstash Redis: KV_REST_API_URL + KV_REST_API_TOKEN
- *   - Upstash directly: UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN
- * Without them the counter quietly does nothing and the footer shows no number.
+ * Env vars: see lib/redis.ts. Without them the counter quietly does nothing and the footer shows no number.
  */
 
 import { createHash } from "node:crypto";
+import { pipeline, redisConfigured, redisSalt } from "@/lib/redis";
 
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-
-export const visitorsConfigured = Boolean(URL_ && TOKEN);
+export const visitorsConfigured = redisConfigured;
 
 /** One key for the whole count. Renaming it starts the count again from zero. */
 const KEY = "portfolio:visitors";
 
-/** Runs several Redis commands in one request. Returns null if Redis isn't set up or fails. */
-async function pipeline(commands: (string | number)[][]): Promise<unknown[] | null> {
-  if (!URL_ || !TOKEN) return null;
-  try {
-    const res = await fetch(`${URL_}/pipeline`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
-      body: JSON.stringify(commands),
-      cache: "no-store",
-      signal: AbortSignal.timeout(3000),
-    });
-    if (!res.ok) return null;
-    const out = (await res.json()) as { result?: unknown; error?: string }[];
-    return out.map((r) => (r.error ? null : r.result));
-  } catch {
-    return null;
-  }
-}
-
 /** Salted, so the stored spam-guard keys can't be matched back to an address. */
 function fingerprint(ip: string, userAgent: string) {
-  const salt = TOKEN ?? "";
-  return createHash("sha256").update(`${salt}|${ip}|${userAgent}`).digest("hex").slice(0, 32);
+  return createHash("sha256").update(`${redisSalt}|${ip}|${userAgent}`).digest("hex").slice(0, 32);
 }
 
 /**
