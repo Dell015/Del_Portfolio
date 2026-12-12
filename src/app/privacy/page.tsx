@@ -64,13 +64,28 @@ export default function PrivacyPage() {
           </p>
           <p>Like any website host, Vercel also keeps short-lived server logs to keep the site running.</p>
         </Block>
-        <Block n="03" title="Your browser">
+        <Block n="03" title="The chat">
           <p>
-            One small setting is stored in your own browser, for this tab only, and never sent to me: which planet
-            you last looked at in the project system.
+            &quot;Randel&apos;s AI&quot; is an AI that answers from this portfolio, not me typing live. When you ask it something,
+            your question and the conversation so far are sent to an AI service to write the reply: Groq, Google
+            (Gemini) or OpenRouter, whichever is available. Google may use what it receives to improve its products.
+            Please don&apos;t type anything private into it.
+          </p>
+          <p>
+            I keep the conversations for 30 days to see what people ask and to fix wrong answers. They&apos;re stored
+            in Upstash Redis without your IP address, then deleted. To limit abuse, a scrambled version of your IP
+            address counts your messages for one hour. After a few messages you may be asked to pass a Cloudflare
+            Turnstile check, which Cloudflare runs to tell people from bots.
           </p>
         </Block>
-        <Block n="04" title="Your rights">
+        <Block n="04" title="Your browser">
+          <p>
+            A few small things are stored in your own browser, for this tab only: which planet you last looked at in
+            the project system, and your chat with the AI so it survives a reload. The planet setting is never sent to
+            me.
+          </p>
+        </Block>
+        <Block n="05" title="Your rights">
           <p>
             Under the Philippine Data Privacy Act of 2012 you can ask what I have about you, have it corrected, or
             have it deleted. Email{" "}

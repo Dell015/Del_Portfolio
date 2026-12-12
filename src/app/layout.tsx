@@ -6,6 +6,7 @@ import { Nav } from "@/components/Nav";
 import { PageTransition } from "@/components/PageTransition";
 import Script from "next/script";
 import { VisitCounter } from "@/components/visitors/VisitCounter";
+import { AskRandel } from "@/components/chat/AskRandel";
 import { contact, site } from "@/lib/content/site";
 import { SITE_URL } from "@/lib/siteUrl";
 import "./globals.css";
@@ -163,6 +164,9 @@ export default function RootLayout({
         {process.env.VERCEL === "1" && <Script src="/_vercel/insights/script.js" strategy="afterInteractive" />}
         {/* The public visitor counter (see app/api/visit). */}
         <VisitCounter />
+        {/* "Randel's AI", the portfolio chat (see app/api/chat). Only when it's switched on,
+            and always in local dev so its look can be worked on (the API then says it's off). */}
+        {(process.env.CHAT_ENABLED === "true" || process.env.NODE_ENV === "development") && <AskRandel />}
       </body>
     </html>
   );

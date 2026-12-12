@@ -349,3 +349,18 @@ p {
     opacity: 0.95;
   }
 }
+
+/* Blinking cursor for the chat ("Randel's AI"). Still for reduced motion. */
+@keyframes chat-caret {
+  50% {
+    opacity: 0;
+  }
+}
+.chat-caret {
+  animation: chat-caret 1.1s steps(1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-caret {
+    animation: none;
+  }
+}

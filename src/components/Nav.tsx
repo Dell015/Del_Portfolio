@@ -7,13 +7,14 @@ import { motion, AnimatePresence, useMotionValueEvent, useScroll } from "framer-
 import { useSnapScroll } from "@/components/SmoothScroll";
 import { useActiveSection } from "@/lib/hooks/useActiveSection";
 import { useLocalTime } from "@/lib/hooks/useLocalTime";
+import { useChatStore } from "@/lib/store/chat";
 import { useModeStore } from "@/lib/store/mode";
 import { availability, footer as footerContent } from "@/lib/content/site";
 
 /*
  * Navigation as a camera viewfinder: no bar, just the four corners of the screen,
  * each marked with a red crop corner like the portrait's frame.
- *   top-left: name (back to top)      top-right: contact + local time
+ *   top-left: name (back to top)      top-right: the chat, contact + local time
  *   bottom-left: the section index    bottom-right: how far down the page you are
  * Phones keep the two top corners; the section index opens from "Menu".
  */
@@ -66,6 +67,9 @@ export function Nav() {
   const { scrollLocked, containerRef } = useSnapScroll();
   const pathname = usePathname();
   const time = useLocalTime("Asia/Manila");
+  const chatAvailable = useChatStore((s) => s.available);
+  const chatOpen = useChatStore((s) => s.open);
+  const toggleChat = useChatStore((s) => s.toggle);
 
   // Scroll readout, written straight to the DOM (no re-render per scroll frame).
   const { scrollYProgress } = useScroll({ container: containerRef });
@@ -157,8 +161,23 @@ export function Nav() {
           </Link>
         </Corner>
 
-        {/* ── top-right: contact (desktop) / menu (phones) ── */}
+        {/* ── top-right: chat + contact (desktop) / menu (phones) ── */}
         <Corner pos="tr">
+          {/* Opens "Randel's AI" (components/chat/AskRandel.tsx). Phones get a pill at the bottom instead. */}
+          {chatAvailable && (
+            <button
+              type="button"
+              onClick={toggleChat}
+              aria-expanded={chatOpen}
+              aria-controls="ask-randel"
+              className={`mr-7 hidden items-center gap-1.5 border-b pb-1 ${mono} text-[11px] tracking-[0.12em] transition-colors md:inline-flex ${focus} ${
+                chatOpen ? "border-accent text-white" : "border-transparent text-text-muted hover:text-white"
+              }`}
+            >
+              <span className="text-accent">$</span> ask randel
+              <span aria-hidden="true" className="chat-caret -ml-1.5">_</span>
+            </button>
+          )}
           {/* A plain <a> on purpose, like the section links: it jumps to #footer on the home page. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a
