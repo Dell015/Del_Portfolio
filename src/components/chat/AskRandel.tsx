@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { FiMessageCircle, FiSend } from "react-icons/fi";
 import { CHAT_ERRORS, CHAT_MAX_INPUT } from "@/lib/chat/copy";
 import { CHAT_LINKS, LINK_TAG_RE } from "@/lib/chat/links";
 import { useChatStore } from "@/lib/store/chat";
 
 /*
- * "Randel's AI": a terminal you can ask about the portfolio.
+ * "Randel's AI": a chat you can ask about the portfolio.
  *   Desktop: opened from `$ ask randel_` in the top bar (Nav), drops down under it.
  *   Phones:  a pill at the bottom of the screen, opens as a bottom sheet.
  * Replies stream in as plain text. The AI can't write links: it writes tags like
@@ -66,8 +67,22 @@ function parseReply(text: string) {
     .replace(/\[\[[^\]]*\]\]/g, "")
     .replace(/\[\[[^\]]*$/, "")
     .replace(/\n{3,}/g, "\n\n")
+    // No dashes, they read as AI: a range keeps a plain hyphen, anything else becomes a comma.
+    .replace(/(\d)\s*[\u2013\u2014]\s*(\d)/g, "$1-$2")
+    .replace(/\s*[\u2013\u2014]\s*/g, ", ")
     .trim();
   return { body, links: links.slice(0, 2) };
+}
+
+/** One message, labelled so it's obvious who said it: the AI gets a red bar, the visitor a grey one. */
+function Message({ who, children }: { who: "ai" | "you"; children: React.ReactNode }) {
+  const ai = who === "ai";
+  return (
+    <div className={`border-l-2 pl-3 ${ai ? "border-accent" : "border-white/30"}`}>
+      <p className={`${mono} mb-1 text-[11px] ${ai ? "text-[#ff6b6e]" : "text-white/55"}`}>{ai ? "Randel's AI" : "You"}</p>
+      {children}
+    </div>
+  );
 }
 
 // ─── Turnstile (the "are you human" check) ────────────────────────────────────
@@ -285,15 +300,10 @@ export function AskRandel() {
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-controls="ask-randel"
-        className={`${open ? "invisible" : ""} fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-50 inline-flex min-h-[44px] items-center gap-2.5 border border-white/30 bg-[#0d0e11]/90 px-4 ${mono} text-[12px] tracking-[0.08em] text-white shadow-[0_8px_30px_rgba(0,0,0,0.5)] backdrop-blur md:hidden ${focus}`}
+        className={`${open ? "invisible" : ""} fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-50 inline-flex min-h-[48px] items-center gap-2 border border-accent bg-accent px-4 text-[14px] font-medium text-white shadow-[0_8px_30px_rgba(0,0,0,0.5)] md:hidden ${focus}`}
       >
-        <span aria-hidden="true" className="relative flex h-1.5 w-1.5">
-          <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-75 motion-reduce:animate-none" />
-          <span className="relative h-1.5 w-1.5 rounded-full bg-accent" />
-        </span>
-        <span>
-          <span className="text-accent">$</span> ask randel<span aria-hidden="true" className="chat-caret">_</span>
-        </span>
+        <FiMessageCircle aria-hidden="true" className="h-[18px] w-[18px]" />
+        <span>Ask Randel&apos;s AI</span>
       </button>
 
       <AnimatePresence>
@@ -323,11 +333,15 @@ export function AskRandel() {
               <span aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 hidden h-3 w-3 border-b border-r border-accent md:block" />
 
               {/* Header */}
-              <div className={`flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 ${mono} text-[10px] uppercase tracking-[0.16em]`}>
-                <span className="flex items-center gap-2 text-white">
-                  <span aria-hidden="true" className="h-1.5 w-1.5 bg-accent" />
-                  Randel&apos;s AI
-                  <span className="text-white/55">· trained on my portfolio</span>
+              <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+                <span className="flex items-center gap-2.5">
+                  <span aria-hidden="true" className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent ${mono} text-[10px] text-white`}>
+                    AI
+                  </span>
+                  <span className="leading-tight">
+                    <span className="block text-[13px] font-medium text-white">Randel&apos;s AI</span>
+                    <span className="block text-[11px] text-white/55">Answers from Randel&apos;s portfolio</span>
+                  </span>
                 </span>
                 <button
                   type="button"
@@ -348,10 +362,12 @@ export function AskRandel() {
                 data-native-scroll=""
                 className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4"
               >
-                <p className="text-[14px] leading-relaxed text-white/75">
-                  Hi! I&apos;m an AI that answers from Randel&apos;s portfolio. Ask me about his projects, skills or availability,
-                  in English or Tagalog.
-                </p>
+                <Message who="ai">
+                  <p className="text-[14px] leading-relaxed text-white/85">
+                    Hi! I&apos;m an AI that answers from Randel&apos;s portfolio. Ask me about his projects, skills or availability,
+                    in English or Tagalog.
+                  </p>
+                </Message>
                 {lines.length === 0 && (
                   <div className="flex flex-wrap gap-2">
                     {STARTERS.map((s) => (
@@ -368,32 +384,35 @@ export function AskRandel() {
                   </div>
                 )}
 
-                {lines.map((l) => {
+                {(() => {
+                  // Each link button shows once per chat: a reply that repeats [[contact]] doesn't add another.
+                  const shown = new Set<string>();
+                  return lines.map((l) => {
                   if (l.role === "user") {
                     return (
-                      <p key={l.id} className={`${mono} whitespace-pre-wrap break-words text-[13px] leading-relaxed text-white`}>
-                        <span aria-hidden="true" className="mr-2 text-accent">$</span>
-                        <span className="sr-only">You: </span>
-                        {l.text}
-                      </p>
+                      <Message key={l.id} who="you">
+                        <p className="whitespace-pre-wrap break-words text-[14px] leading-relaxed text-white">{l.text}</p>
+                      </Message>
                     );
                   }
                   if (l.role === "note") {
                     return (
-                      <p key={l.id} className={`border-l border-accent/70 pl-3 ${mono} text-[12px] leading-relaxed text-white/60`}>
-                        {l.text}
-                      </p>
+                      <Message key={l.id} who="ai">
+                        <p className={`${mono} text-[12px] leading-relaxed text-white/60`}>{l.text}</p>
+                      </Message>
                     );
                   }
-                  const { body, links } = parseReply(l.text);
+                  const parsed = parseReply(l.text);
+                  const body = parsed.body;
+                  const links = l.live ? [] : parsed.links.filter((key) => !shown.has(key));
+                  links.forEach((key) => shown.add(key));
                   return (
-                    <div key={l.id}>
+                    <Message key={l.id} who="ai">
                       <p className="whitespace-pre-wrap break-words text-[14px] leading-relaxed text-white/85">
-                        <span className="sr-only">Randel&apos;s AI: </span>
                         {body}
                         {l.live && <span aria-hidden="true" className="chat-caret ml-0.5 inline-block h-[1em] w-[0.5em] translate-y-[2px] bg-white/70" />}
                       </p>
-                      {!l.live && links.length > 0 && (
+                      {links.length > 0 && (
                         <div className="mt-3 flex flex-wrap gap-2">
                           {links.map((key) => {
                             const link = CHAT_LINKS[key]!;
@@ -406,7 +425,7 @@ export function AskRandel() {
                                 onClick={() => {
                                   if (window.innerWidth < 768) close();
                                 }}
-                                className={`inline-flex items-center gap-2 border border-white/20 px-3 py-2 ${mono} text-[11px] uppercase tracking-[0.12em] text-white transition-colors hover:border-accent ${focus}`}
+                                className={`inline-flex items-center gap-2 border border-white/20 px-3 py-2 ${mono} text-[12px] text-white transition-colors hover:border-accent ${focus}`}
                               >
                                 {link.label} <span aria-hidden="true">{external ? "↗" : "→"}</span>
                               </a>
@@ -414,9 +433,10 @@ export function AskRandel() {
                           })}
                         </div>
                       )}
-                    </div>
+                    </Message>
                   );
-                })}
+                  });
+                })()}
 
                 {pending && (
                   <div className="space-y-2">
@@ -434,8 +454,7 @@ export function AskRandel() {
                 }}
                 className="border-t border-white/10 px-4 pb-3 pt-3"
               >
-                <div className="flex items-end gap-2 border-b border-white/10 transition-colors focus-within:border-accent">
-                  <span aria-hidden="true" className={`${mono} pb-[7px] text-[14px] text-accent`}>$</span>
+                <div className="flex items-end gap-2 border border-white/15 pl-3 transition-colors focus-within:border-accent">
                   <label htmlFor="ask-randel-input" className="sr-only">
                     Your question
                   </label>
@@ -452,18 +471,18 @@ export function AskRandel() {
                         submit();
                       }
                     }}
-                    placeholder={busy ? "answering…" : "ask about my work"}
+                    placeholder={busy ? "Answering…" : "Ask about Randel's work"}
                     className={`max-h-28 min-h-[36px] flex-1 resize-none bg-transparent py-1.5 ${mono} text-[16px] text-white placeholder:text-white/30 md:text-[13px]`}
-                    // The site-wide ring doesn't fit a terminal line; the row's underline turns red instead.
+                    // The site-wide ring doesn't fit inside the box; the box's border turns red instead.
                     style={{ outline: "none" }}
                   />
                   <button
                     type="submit"
                     disabled={!input.trim() || busy || !!pending}
                     aria-label="Send"
-                    className={`flex h-9 min-w-9 items-center justify-center border border-white/20 px-2 ${mono} text-[13px] text-white transition-colors hover:border-accent disabled:opacity-30 ${focus}`}
+                    className={`flex h-9 min-w-9 items-center justify-center border-l border-white/15 px-2 text-[15px] text-white transition-colors hover:bg-accent/20 disabled:opacity-30 ${focus}`}
                   >
-                    ↵
+                    <FiSend aria-hidden="true" className="h-4 w-4" />
                   </button>
                 </div>
                 <p className={`mt-2 flex justify-between gap-3 ${mono} text-[10px] leading-snug text-white/55`}>
