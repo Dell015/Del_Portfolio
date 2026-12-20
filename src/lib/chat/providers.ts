@@ -6,7 +6,7 @@
  * All three speak the OpenAI chat format, so one small client covers them.
  *
  * Env vars:
- *   CHAT_PROVIDERS      order to try, default "groq,gemini,openrouter"
+ *   CHAT_PROVIDERS      order to try, default "gemini,groq,openrouter"
  *   GROQ_API_KEY        console.groq.com
  *   GEMINI_API_KEY      aistudio.google.com
  *   OPENROUTER_API_KEY  openrouter.ai
@@ -67,7 +67,7 @@ const KNOWN: Record<string, () => Provider> = {
 
 /** The services to try, in order, from CHAT_PROVIDERS. Unknown names are ignored. */
 export function configuredProviders(): Provider[] {
-  const order = (process.env.CHAT_PROVIDERS || "groq,gemini,openrouter").split(",").map((s) => s.trim().toLowerCase());
+  const order = (process.env.CHAT_PROVIDERS || "gemini,groq,openrouter").split(",").map((s) => s.trim().toLowerCase());
   return order.flatMap((id) => (KNOWN[id] ? [KNOWN[id]()] : []));
 }
 

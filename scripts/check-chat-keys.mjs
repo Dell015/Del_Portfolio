@@ -107,4 +107,4 @@ if (!rUrl || !rToken) {
   }
 }
 
-console.log(`\nCHAT_ENABLED is ${env.CHAT_ENABLED === "true" ? '"true", chat on' : "not \"true\", chat off"}. Order: ${env.CHAT_PROVIDERS || "groq,gemini,openrouter"}`);
+console.log(`\nCHAT_ENABLED is ${env.CHAT_ENABLED === "true" ? '"true", chat on' : "not \"true\", chat off"}. Order: ${env.CHAT_PROVIDERS || "gemini,groq,openrouter"}`);
