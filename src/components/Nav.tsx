@@ -7,6 +7,7 @@ import { motion, AnimatePresence, useMotionValueEvent, useScroll } from "framer-
 import { useSnapScroll } from "@/components/SmoothScroll";
 import { useActiveSection } from "@/lib/hooks/useActiveSection";
 import { useLocalTime } from "@/lib/hooks/useLocalTime";
+import { FiMessageCircle } from "react-icons/fi";
 import { useChatStore } from "@/lib/store/chat";
 import { useModeStore } from "@/lib/store/mode";
 import { availability, footer as footerContent } from "@/lib/content/site";
@@ -198,20 +199,20 @@ export function Nav() {
                 }}
                 aria-expanded={chatOpen}
                 aria-controls="ask-randel"
-                className={`inline-flex items-center gap-2 border px-3 py-1.5 ${mono} text-[11px] tracking-[0.12em] text-white transition-colors ${focus} ${
-                  chatOpen ? "border-accent bg-accent/15" : "border-white/30 bg-white/[0.05] hover:border-accent hover:bg-accent/10"
+                // Filled red so it reads as a button, not a label. Open: outlined, so it's clear it toggles.
+                className={`inline-flex min-h-[36px] items-center gap-2 border px-3.5 py-1.5 text-[13px] font-medium text-white transition-colors ${focus} ${
+                  chatOpen ? "border-accent bg-transparent hover:bg-accent/15" : "border-accent bg-accent hover:border-[#b01522] hover:bg-[#b01522]"
                 }`}
               >
+                <FiMessageCircle aria-hidden="true" className="h-4 w-4" />
+                <span>{chatOpen ? "Close chat" : "Ask Randel's AI"}</span>
                 {/* A live dot, so it reads as something you can talk to. */}
-                <span aria-hidden="true" className="relative flex h-1.5 w-1.5">
-                  <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-75 motion-reduce:animate-none" />
-                  <span className="relative h-1.5 w-1.5 rounded-full bg-accent" />
-                </span>
-                <span>
-                  <span className="text-accent">$</span> ask randel
-                  <span aria-hidden="true" className="chat-caret">_</span>
-                </span>
-                <span className="border-l border-white/20 pl-2 text-[9px] tracking-[0.16em] text-white/60">AI</span>
+                {!chatOpen && (
+                  <span aria-hidden="true" className="relative flex h-1.5 w-1.5">
+                    <span className="absolute inset-0 animate-ping rounded-full bg-white opacity-75 motion-reduce:animate-none" />
+                    <span className="relative h-1.5 w-1.5 rounded-full bg-white" />
+                  </span>
+                )}
               </button>
               {/* Once per tab: a short hint under the button a moment after the page settles. */}
               <AnimatePresence>
