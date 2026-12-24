@@ -15,11 +15,11 @@ import { PhotoViewer } from "@/components/quicklook/PhotoViewer";
 import { HeroDots } from "./HeroDots";
 import { WorkPlanet } from "./WorkPlanet";
 import { BlackHole } from "./BlackHole";
-import { ALL_PIECES, PartLink } from "./WorkPieces";
+import { ALL_PIECES, FEATURED_PIECES, PartLink, PieceCard } from "./WorkPieces";
 import { ALSO_USED_ICONS, TECH_ICONS } from "@/components/skills/techIcons";
 import { CountUp, ScrollProgress, Starfield } from "./Ambient";
 import { clamp01, prefersReducedMotion } from "./fx";
-import { site, bio, contact, resume, footer, facts, stats } from "@/lib/content/site";
+import { site, bio, contact, contactForm, resume, footer, facts, stats } from "@/lib/content/site";
 import { AREAS } from "@/lib/content/areas";
 import { ALSO_USED, STACK_CATEGORIES, TECH, projectsUsing } from "@/lib/content/stack";
 import { background, moments, momentPhotos, type DiscoveredPhoto } from "@/lib/content/timeline";
@@ -207,7 +207,7 @@ function About() {
         <ul className="mt-8 divide-y divide-white/10 border-y border-white/10">
           {facts.map((f, i) => (
             <Reveal as="li" key={f} delay={i * 0.04} className="flex gap-4 py-3.5 text-[15px] text-white/75">
-              <span className={`${mono} pt-0.5 text-[11px] text-accent/80`}>{String(i + 1).padStart(2, "0")}</span>
+              <span className={`${mono} pt-0.5 text-[11px] text-accent-text`}>{String(i + 1).padStart(2, "0")}</span>
               {f}
             </Reveal>
           ))}
@@ -247,8 +247,22 @@ function Work() {
       <div className={`${wrap} py-20`}>
         <SectionHead title="Things I've"
           accent="built."
-          intro="One planet, every piece of work on it. Each light is one piece, coloured by its area. Drag to spin it, tap a light to open it."
+          intro="Start with these three. Everything else is on the planet below."
         />
+
+        {/* The strongest work first, with pictures: most visitors won't explore the planet. */}
+        <ul className="mt-8 grid gap-5 sm:grid-cols-2">
+          {FEATURED_PIECES.map((p, i) => (
+            <PieceCard key={p.part.name} piece={p} delay={i * 0.05} />
+          ))}
+        </ul>
+
+        <Reveal className="mt-16">
+          <h3 className={`${display} text-2xl font-bold tracking-tight text-white`}>All {ALL_PIECES.length} pieces</h3>
+          <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-white/60">
+            Each light is one piece, coloured by its area. Tap a light, or pick an area.
+          </p>
+        </Reveal>
 
         {/* The planet of work. */}
         <Reveal className="relative -mx-5 mt-6 sm:mx-0">
@@ -564,7 +578,7 @@ function Track({ photosBySlug }: { photosBySlug: Record<string, DiscoveredPhoto[
                 <Reveal as="li" key={m.slug} delay={Math.min(i, 3) * 0.04} className="relative pb-9 pl-6 last:pb-0">
                   <span aria-hidden="true" className="m-track-dot absolute -left-[5px] top-1.5 block h-2.5 w-2.5 rounded-full border-2 border-[#0d0e11] bg-accent" />
                   <p className="text-[13px] text-white/45">
-                    {m.year ?? ""} <span className="text-accent/90">· {m.kind}</span>
+                    {m.year ?? ""} <span className="text-accent-text">· {m.kind}</span>
                   </p>
                   <h3 className={`mt-1.5 ${display} text-lg font-semibold leading-snug text-white`}>{m.title}</h3>
                   <p className="mt-0.5 text-[14px] leading-snug text-white/55">{m.subtitle}</p>
@@ -673,7 +687,7 @@ function Contact({ contactEnabled }: { contactEnabled: boolean }) {
   return (
     <footer id="footer" data-snap-section="" className="border-t border-white/10">
       <div className={`${wrap} py-20`}>
-        <SectionHead title="Let's build something" accent="worth shipping." />
+        <SectionHead title="Let's build something" accent="worth shipping." intro={contactForm.quote} />
         <Reveal>
           <a
             href={`mailto:${contact.email}`}

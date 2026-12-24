@@ -133,6 +133,12 @@ export function Nav() {
   }, []);
 
   const close = useCallback(() => setMenuOpen(false), []);
+  // Away from home the corner index would sit on top of the page's own layout, and those pages
+  // have their own way back. At home only the hero shows every label; further down it folds to
+  // its numbers, so section text can use the space (hover or focus opens it again).
+  // The top corners stay everywhere, on a dark backing away from home so headings scroll behind them.
+  const atHome = pathname === "/";
+  const folded = activeSection !== "" && activeSection !== "hero";
   const isActive = (href: string) => pathname === "/" && activeSection === (href.split("#")[1] ?? "");
 
   return (
@@ -162,7 +168,7 @@ export function Nav() {
         />
 
         {/* ── top-left: name ── */}
-        <Corner pos="tl">
+        <Corner pos="tl" className={atHome ? "" : "md:bg-[#0b0c0e]/95 md:pb-2 md:pr-4"}>
           <Link
             href="/"
             onClick={(e) => {
@@ -187,7 +193,7 @@ export function Nav() {
         </Corner>
 
         {/* ── top-right: chat + contact (desktop) / menu (phones) ── */}
-        <Corner pos="tr">
+        <Corner pos="tr" className={atHome ? "" : "md:bg-[#0b0c0e]/95 md:pb-2 md:pl-4"}>
           {/* Opens "Randel's AI" (components/chat/AskRandel.tsx). Phones get a pill at the bottom instead. */}
           {chatAvailable && (
             <span className="relative mr-6 hidden align-middle md:inline-block">
@@ -267,8 +273,14 @@ export function Nav() {
         </Corner>
 
         {/* ── bottom-left: section index ── */}
+        {atHome && (
         <Corner pos="bl" className="hidden md:block">
-          <nav aria-label="Main navigation">
+          <nav
+            aria-label="Main navigation"
+            className={`group/index relative before:absolute before:-inset-x-3 before:-inset-y-2.5 before:-z-10 before:bg-[#0b0c0e]/95 before:opacity-0 before:transition-opacity before:content-[''] ${
+              folded ? "hover:before:opacity-100 has-[:focus-visible]:before:opacity-100" : ""
+            }`}
+          >
             <ul className="space-y-[7px]">
               {[...NAV_LINKS, { n: "06", ...CONTACT_LINK }].map((l) => {
                 const on = isActive(l.href);
@@ -277,15 +289,23 @@ export function Nav() {
                     <a
                       href={l.href}
                       aria-current={on ? "location" : undefined}
-                      className={`group flex items-center ${mono} text-[10px] uppercase tracking-[0.18em] transition-colors duration-300 ${
+                      className={`group flex items-center ${mono} text-[11px] uppercase leading-[15px] tracking-[0.18em] transition-colors duration-300 ${
                         on ? "text-text" : "text-text-muted hover:text-text"
                       } ${focus}`}
                     >
-                      <span className={`mr-2.5 ${on ? "text-accent" : "text-white/55 group-hover:text-white/80"}`}>{l.n}</span>
-                      {l.label}
+                      <span className={`${on ? "text-accent-text" : "text-white/55 group-hover:text-white/80"}`}>{l.n}</span>
+                      <span
+                        className={`overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-300 ${
+                          folded
+                            ? "max-w-0 opacity-0 group-has-[:focus-visible]/index:max-w-[10rem] group-has-[:focus-visible]/index:opacity-100 group-hover/index:max-w-[10rem] group-hover/index:opacity-100"
+                            : "max-w-[10rem]"
+                        }`}
+                      >
+                        <span className="pl-2.5">{l.label}</span>
+                      </span>
                       <span
                         aria-hidden="true"
-                        className={`ml-2.5 h-px bg-accent transition-[width] duration-300 ${on ? "w-6" : "w-0 group-hover:w-3"}`}
+                        className={`ml-2 h-px bg-accent transition-[width] duration-300 ${on ? (folded ? "w-2.5" : "w-6") : "w-0 group-hover:w-3"}`}
                       />
                     </a>
                   </li>
@@ -294,8 +314,10 @@ export function Nav() {
             </ul>
           </nav>
         </Corner>
+        )}
 
         {/* ── bottom-right: scroll readout ── */}
+        {atHome && (
         <Corner pos="br" className="hidden md:block">
           <p className={`${mono} text-[10px] uppercase tracking-[0.18em] text-text-muted`}>
             Scroll <span ref={pctRef} className="text-text">000</span>%
@@ -304,6 +326,7 @@ export function Nav() {
             <span ref={barRef} className="block h-px w-full origin-left bg-accent" style={{ transform: "scaleX(0)" }} />
           </span>
         </Corner>
+        )}
       </motion.header>
 
       {/* ── Phone menu: the section index, full screen ── */}
@@ -335,7 +358,7 @@ export function Nav() {
                       aria-current={on ? "location" : undefined}
                       className={`flex min-h-[60px] items-baseline gap-4 py-3 ${focus}`}
                     >
-                      <span className={`${mono} text-[11px] ${on ? "text-accent" : "text-white/35"}`}>{l.n}</span>
+                      <span className={`${mono} text-[11px] ${on ? "text-accent-text" : "text-white/55"}`}>{l.n}</span>
                       <span
                         className={`font-[family-name:var(--font-display)] text-[1.9rem] font-bold leading-none tracking-[-0.02em] ${
                           on ? "text-text" : "text-text/75"

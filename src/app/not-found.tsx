@@ -14,7 +14,7 @@ export default function NotFound() {
       tabIndex={-1}
       className="flex min-h-screen flex-col items-center justify-center gap-6 px-6 text-center outline-none"
     >
-      <p className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.18em] text-accent">
+      <p className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.18em] text-accent-text">
         Error 404
       </p>
       <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight md:text-6xl">

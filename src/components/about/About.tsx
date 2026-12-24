@@ -145,7 +145,7 @@ function Step({ p, at, h, last }: { p: MotionValue<number>; at: number; h: (type
         aria-hidden="true"
         className={`absolute left-0 top-0 h-[9px] w-[9px] border ${last ? "border-accent bg-accent" : "border-white/50 bg-bg"}`}
       />
-      <span className={`block font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] ${last ? "text-accent" : "text-text"}`}>
+      <span className={`block font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] ${last ? "text-accent-text" : "text-text"}`}>
         {h.tag}
       </span>
       <span className="mt-1.5 block text-[12.5px] leading-snug text-text-muted">{h.short}</span>
@@ -199,7 +199,7 @@ function Editorial({ p, narrow, short }: { p: MotionValue<number>; narrow: boole
     <div>
       <Beat p={p} at={T.eyebrow}>
         <p className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-text-muted">
-          <span className="text-accent">$</span> whoami · {narrow ? "Philippines" : "CS student · Philippines"}
+          <span className="text-accent-text">$</span> whoami · {narrow ? "Philippines" : "CS student · Philippines"}
         </p>
       </Beat>
       <h2

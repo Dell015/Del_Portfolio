@@ -148,7 +148,7 @@ function MomentCard({ m, flip, lit, reduced }: { m: Moment; flip: boolean; lit: 
       animate={lit ? { opacity: 1, x: 0 } : undefined}
       transition={{ duration: 0.8, ease: EASE.out }}
     >
-      <p className="mb-4 flex items-center gap-3 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.18em] text-accent">
+      <p className="mb-4 flex items-center gap-3 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.18em] text-accent-text">
         <span>{m.kind}</span>
         {m.year && <span className="h-px w-8 bg-accent/50" />}
         {m.year && <span className="text-text-muted">{m.year}</span>}

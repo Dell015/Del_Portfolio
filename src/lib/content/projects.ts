@@ -67,11 +67,11 @@ const allProjects: Project[] = [
     demoUrl: "https://karela-phi.vercel.app/demo",
     repoUrl: "https://github.com/Dell015/karela",
     caseStudy: {
-      timeline: "Active development, thesis submission 2026",
+      timeline: "Active development, thesis in progress",
       architectureNote:
         "Supabase over Firebase for PostGIS spatial queries (DBSCAN-inspired civic clustering via ST_DWithin). Offline-first with expo-sqlite for high-frequency run telemetry on low-end Android devices with prepaid data. Gemini Flash for high-frequency AI coaching (session start, mid-run, post-session). Resonance System fuses physical state with civic contribution load.",
       challenge:
-        "Building an Adaptive Ghost System: a pacing avatar that models personal fatigue patterns using effort decay curves and spatial interpolation, rather than a static replay of the user's best run. Also: designing the Resonance System that dynamically modulates civic contribution based on the user's current physical state. This is a novel architecture with no existing precedent.",
+        "Building an Adaptive Ghost System: a pacing avatar that models personal fatigue patterns using effort decay curves and spatial interpolation, rather than a static replay of the user's best run. Also: designing the Resonance System that dynamically modulates civic contribution based on the user's current physical state. When you tire, it holds civic prompts back; when you cool down, it brings them back.",
       nextSteps:
         "Phase 1: Sensor fusion + Ghost System + Ani coaching + offline sync. Phase 2: Guild formation + Territory Quests + Scout Pass. Phase 3: Full Bayanihan Protocol + LGU admin panel. Phase 4: Multi-city expansion across Cagayan Valley. Target: 10,000 DAU.",
     },

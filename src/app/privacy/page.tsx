@@ -16,7 +16,7 @@ function Block({ n, title, children }: { n: string; title: string; children: Rea
   return (
     <section className="grid gap-3 border-t border-white/10 py-8 md:grid-cols-[11rem_1fr] md:gap-10">
       <h2 className={`${mono} text-[11px] uppercase tracking-[0.18em] text-white/45`}>
-        <span className="text-accent">{n}</span> {title}
+        <span className="text-accent-text">{n}</span> {title}
       </h2>
       <div className="space-y-3 text-[15px] leading-relaxed text-white/70">{children}</div>
     </section>
@@ -30,7 +30,7 @@ function Block({ n, title, children }: { n: string; title: string; children: Rea
 export default function PrivacyPage() {
   return (
     <main id="main" tabIndex={-1} className="mx-auto w-full max-w-3xl px-5 pb-24 pt-32 outline-none sm:px-8">
-      <p className={`${mono} text-[11px] uppercase tracking-[0.18em] text-accent`}>Privacy</p>
+      <p className={`${mono} text-[11px] uppercase tracking-[0.18em] text-accent-text`}>Privacy</p>
       <h1 className="mt-4 font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-text md:text-5xl">
         What this site keeps about you.
       </h1>

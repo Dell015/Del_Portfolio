@@ -26,7 +26,7 @@ export function HandRevealStatic() {
       />
       <div className="relative z-10 flex w-full max-w-md flex-col items-center text-center">
         <motion.p
-          className="mb-8 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.18em] text-accent"
+          className="mb-8 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.18em] text-accent-text"
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}

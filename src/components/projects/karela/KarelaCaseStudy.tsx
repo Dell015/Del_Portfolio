@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import type { Project } from "@/lib/content/projects";
@@ -75,6 +76,14 @@ const DECISIONS = [
     title: "The Resonance System",
     text: "Fuses the runner's physical state with their civic contribution load.",
   },
+];
+
+/** Captured from the public browser demo (karela-phi.vercel.app/demo). Swap for real phone captures when there are some. */
+const SCREENS = [
+  { src: "/karela/screens/run.webp", title: "Race your ghost", alt: "Run screen: distance, time, pace and the ghost 18 m behind, over a map of the route" },
+  { src: "/karela/screens/home.webp", title: "Level, streak, next run", alt: "Home screen: level 7, a 12-day streak and a button to start a run" },
+  { src: "/karela/screens/quests.webp", title: "Daily quests", alt: "Quest log: an easy 2 km run and a quest to report one local issue" },
+  { src: "/karela/screens/squad.webp", title: "Squads and guilds", alt: "Squad screen: four members with their levels and streaks" },
 ];
 
 function parsePhases(text?: string) {
@@ -197,6 +206,29 @@ export function KarelaCaseStudy({ project, others }: { project: Project; others:
           </dl>
         </Reveal>
       </div>
+
+      {/* SCREENS */}
+      <section className="kz-section" style={{ paddingBottom: 0 }}>
+        <div className="kz-wrap">
+          <Reveal>
+            <p className="kz-eyebrow">The app</p>
+            <h2 className="kz-h2">
+              What it looks like <span className="kz-grad">so far.</span>
+            </h2>
+          </Reveal>
+          <Reveal>
+            <ul className="kz-screens">
+              {SCREENS.map((s) => (
+                <li key={s.src}>
+                  <Image src={s.src} alt={s.alt} width={482} height={993} sizes="(min-width: 900px) 260px, 62vw" />
+                  <p>{s.title}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="kz-screens__fine">From the browser demo, which rebuilds the app for the web. All data is made up.</p>
+          </Reveal>
+        </div>
+      </section>
 
       {/* IDEA */}
       <section className="kz-section">

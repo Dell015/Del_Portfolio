@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { animate, motion, useMotionValue, useTransform, type MotionValue } from "framer-motion";
-import { FiFacebook, FiGithub, FiLinkedin, FiMail } from "react-icons/fi";
-import { contact } from "@/lib/content/site";
+import { FiArrowRight, FiFacebook, FiGithub, FiLinkedin, FiMail } from "react-icons/fi";
+import { contact, site, stats } from "@/lib/content/site";
 import { CyclingText } from "@/components/hero/CyclingText";
 
 /**
  * The two side panels of the hero. Each is a small "instrument": a mono label, a
- * thin rule that draws toward the portrait, real facts (a live Philippine clock,
- * counted-up numbers, the stack), and ways to reach Randel without scrolling.
+ * thin rule that draws toward the portrait, real facts (counted-up numbers, the stack;
+ * the clock and "open to work" live in the top corner, Nav.tsx), and ways to reach Randel without scrolling.
  *
  * Sizes and positions are driven by the parent so the existing scroll exits
  * (top panel leaves first, bottom panel second) keep working.
@@ -17,28 +17,10 @@ import { CyclingText } from "@/components/hero/CyclingText";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/** Where and when, without pinning down a town. */
-const COORDS = "Philippines · UTC+8";
+/** The same numbers as About (counted from the content files), so the two never disagree. */
+const HERO_STATS = [stats[0], stats[1], stats[3]];
 
 const STACK = ["React", "Next.js", "TypeScript", "Flutter", "Supabase", "Python", "C#", "Figma"] as const;
-
-function useManilaClock() {
-  const [now, setNow] = useState<string | null>(null);
-  useEffect(() => {
-    const fmt = new Intl.DateTimeFormat("en-GB", {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: false,
-      timeZone: "Asia/Manila",
-    });
-    const tick = () => setNow(fmt.format(new Date()));
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, []);
-  return now;
-}
 
 function Rule({ delay, align }: { delay: number; align: "left" | "right" }) {
   return (
@@ -68,54 +50,50 @@ const linkClass =
 export function ContactLinks({ className = "" }: { className?: string }) {
   return (
     <div className={`flex flex-wrap gap-2 ${className}`}>
-      <a href="#footer" className={`${linkClass} !border-accent/60 !bg-accent/90 hover:!bg-text hover:!text-bg`}>
+      {/* The way to the work comes first; contact is also always in the top corner. */}
+      <a href="#projects" className={`${linkClass} !border-accent !bg-accent !text-white hover:!bg-text hover:!text-bg`}>
+        See the work <FiArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+      </a>
+      <a href="#footer" className={linkClass}>
         <FiMail className="h-3.5 w-3.5" aria-hidden="true" />
-        Contact <span aria-hidden="true">→</span>
+        Contact
       </a>
       <a href={contact.github} target="_blank" rel="noopener noreferrer" className={linkClass}>
         <FiGithub className="h-3.5 w-3.5" aria-hidden="true" />
-        GitHub <span aria-hidden="true">↗</span>
+        GitHub
       </a>
       <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" className={linkClass}>
         <FiLinkedin className="h-3.5 w-3.5" aria-hidden="true" />
-        LinkedIn <span aria-hidden="true">↗</span>
+        LinkedIn
       </a>
       <a href={contact.facebook} target="_blank" rel="noopener noreferrer" className={linkClass}>
         <FiFacebook className="h-3.5 w-3.5" aria-hidden="true" />
-        Facebook <span aria-hidden="true">↗</span>
+        Facebook
       </a>
     </div>
   );
 }
 
 export function TopRightPanel({ delay, style }: { delay: number; style: { y: MotionValue<number>; opacity: MotionValue<number> } }) {
-  const clock = useManilaClock();
   return (
     <motion.div
-      className="absolute right-6 top-[19%] z-[3] w-[300px] text-right lg:right-10 lg:w-[330px]"
+      className="absolute right-6 top-[19%] z-[3] w-[300px] text-right lg:right-10 lg:w-[372px]"
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, delay, ease: EASE }}
       style={style}
     >
       <Rule delay={delay + 0.2} align="right" />
-      <p className="mt-3 font-[family-name:var(--font-display)] text-[28px] font-semibold leading-tight tracking-tight text-text">
-        I&apos;m a <CyclingText inline fit />
+      {/* The page's real <h1> (the name and role) is in Hero.tsx. */}
+      <p aria-hidden="true" className="mt-3 font-[family-name:var(--font-display)] text-[34px] font-bold leading-none tracking-tight text-text">
+        {site.name}
       </p>
-      <p className="mt-2 font-[family-name:var(--font-body)] text-[15px] leading-relaxed text-text">
+      <p className="mt-2 font-[family-name:var(--font-display)] text-[20px] font-medium leading-tight tracking-tight text-text/80">
+        I&apos;m a <CyclingText tone="text-accent-text" inline fit />
+      </p>
+      <p className="ml-auto mt-2 max-w-[330px] font-[family-name:var(--font-body)] text-[15px] leading-relaxed text-text">
         CS student from the Philippines. I build web and mobile apps, from the design to the database.
       </p>
-
-      <div className="mt-4 flex items-center justify-end gap-3 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.1em] text-text-muted">
-        <span className="inline-flex items-center gap-1.5 text-text">
-          open to work
-        </span>
-        <span aria-hidden="true">·</span>
-        <span className="tabular-nums" aria-label="Local time in the Philippines">
-          {clock ?? "--:--:--"} PHT
-        </span>
-      </div>
-      <p className="mt-1 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.18em] text-text-muted/70">{COORDS}</p>
 
       <ContactLinks className="mt-5 justify-end" />
     </motion.div>
@@ -134,14 +112,10 @@ export function BottomLeftPanel({ delay, style }: { delay: number; style: { y: M
       style={style}
     >
       <dl className="grid grid-cols-3 gap-x-6">
-        {[
-          { to: 4, label: "Products designed", suffix: "", pad: 2 },
-          { to: 2, label: "Competition placements", suffix: "", pad: 2 },
-          { to: 5, label: "Largest team I've led", suffix: "", pad: 2 },
-        ].map((s, i) => (
+        {HERO_STATS.map((s, i) => (
           <div key={s.label}>
             <dd className="font-[family-name:var(--font-display)] text-4xl font-bold leading-none tabular-nums text-text">
-              <CountUp to={s.to} delay={delay + 0.35 + i * 0.12} pad={s.pad} suffix={s.suffix} />
+              <CountUp to={Number(s.value)} delay={delay + 0.35 + i * 0.12} />
             </dd>
             <dt className="mt-2 text-[12px] leading-snug text-text-muted">
               {s.label}
