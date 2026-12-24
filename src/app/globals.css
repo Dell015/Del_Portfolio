@@ -8,6 +8,8 @@
   --text: #F5F5F5;
   --text-muted: #A8A8A8;
   --accent: #D11A2A;
+  /* The accent for small text: #D11A2A on near-black is only 3.6:1, this is above 6:1. */
+  --accent-text: #FF5A66;
   --border: rgba(245, 245, 245, 0.08);
 
   /* Per-project identity gradients */
@@ -32,6 +34,7 @@
   --color-text: var(--text);
   --color-text-muted: var(--text-muted);
   --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
   --color-border: var(--border);
 
   --font-display: var(--font-display);

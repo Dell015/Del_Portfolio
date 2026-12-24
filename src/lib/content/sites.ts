@@ -32,6 +32,8 @@ export interface Site {
   summary: string;
   stack?: string[];
   url?: string;
+  /** A screenshot of the site for the phone cards (16:10, in public/). */
+  shot?: string;
 }
 
 export const sites: Site[] = [
@@ -93,6 +95,7 @@ export const sites: Site[] = [
     summary:
       "Landing page for a one-day student cloud event at USLT: speakers, schedule, tickets, venue and FAQ.",
     url: "https://awsscdnorth.com",
+    shot: "/sites/aws-northbound.webp",
   },
   {
     slug: "supreme-autospa",

@@ -61,6 +61,7 @@ const websiteParts: AreaPart[] = sites.map((s) => ({
   tech: s.stack ?? [],
   stage: [s.tag, s.role].filter(Boolean).join(" · ") || undefined,
   url: s.url,
+  media: s.shot ? { poster: s.shot } : undefined,
 }));
 
 export const AREAS: Area[] = [
@@ -80,6 +81,7 @@ export const AREAS: Area[] = [
         tech: ["React Native", "Expo", "react-native-maps", "expo-sqlite", "Supabase"],
         stage: "Phase 1",
         caseStudy: "karela",
+        media: { shot: "/karela/screens/run.webp" },
       },
     ],
   },
@@ -199,7 +201,7 @@ export const AREAS: Area[] = [
         name: "Secured Supabase backend",
         from: "Karela",
         summary:
-          "The backend behind the app: row-level security on every table, realtime updates, more than 30 SQL migrations and over 100 SQL tests.",
+          "The backend behind the app: row-level security on every table, realtime updates and over 100 SQL tests.",
         tech: ["Supabase", "PostgreSQL", "Row-level security"],
         caseStudy: "karela",
       },
@@ -317,6 +319,9 @@ export const AREAS: Area[] = [
     ],
   },
 ];
+
+/** The pieces shown first, with pictures, on the phone page: the strongest work, by name. */
+export const FEATURED = ["Karela running app", "Online game rooms", "AWS NorthBound"] as const;
 
 /** Every piece of work across all areas. */
 export const ALL_PARTS_COUNT = AREAS.reduce((n, a) => n + a.parts.length, 0);

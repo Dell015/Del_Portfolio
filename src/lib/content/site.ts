@@ -119,6 +119,8 @@ export const contactForm = {
   eyebrow: "Get in touch",
   blurb:
     "Got a project, a role, or just want to say hi? Send it straight to my inbox.",
+  /** How pricing works. No numbers on the site, on purpose. */
+  quote: "Need something built? Tell me what it's for and I'll reply with a fixed quote before any work starts.",
   emailLabel: "Your email",
   emailPlaceholder: "you@example.com",
   emailHint: "Optional. Leave it if you want a reply.",
@@ -128,7 +130,7 @@ export const contactForm = {
   submittingLabel: "Sending…",
   successText: "Message sent. I'll get back to you soon.",
   genericError: "Something went wrong. Try again, or email me directly.",
-  disabledNote: "The form isn't wired up yet, so email me directly instead.",
+  disabledNote: "Email me directly and I'll get back to you.",
 } as const;
 
 /** Shared field limits, imported by both the client form and the API route. */

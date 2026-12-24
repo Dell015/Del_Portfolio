@@ -163,7 +163,7 @@ export function Footer({ contactEnabled = false }: FooterProps) {
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
             >
-              {contactForm.blurb}
+              {contactForm.blurb} {contactForm.quote}
             </motion.p>
 
             <div className="w-full max-w-md">

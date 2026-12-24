@@ -181,7 +181,7 @@ export function ContactForm({ enabled }: ContactFormProps) {
             </label>
             <span
               className={`font-[family-name:var(--font-mono)] text-[11px] tabular-nums transition-colors ${
-                nearLimit ? "text-accent" : "text-text-muted"
+                nearLimit ? "text-accent-text" : "text-text-muted"
               }`}
               aria-hidden="true"
             >
@@ -225,9 +225,9 @@ export function ContactForm({ enabled }: ContactFormProps) {
             aria-live="polite"
             className={`text-xs ${
               status === "sent"
-                ? "text-accent"
+                ? "text-accent-text"
                 : status === "error"
-                  ? "text-accent/80"
+                  ? "text-accent-text"
                   : "text-text-muted"
             }`}
           >

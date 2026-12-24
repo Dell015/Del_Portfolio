@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FiArrowUpRight } from "react-icons/fi";
 import { Reveal } from "@/components/motion/Reveal";
 import { WorkMedia } from "./WorkMedia";
-import { AREAS, partLink, type AreaPart } from "@/lib/content/areas";
+import { AREAS, FEATURED, partLink, type AreaPart } from "@/lib/content/areas";
 
 export const mono = "font-[family-name:var(--font-mono)]";
 export const display = "font-[family-name:var(--font-display)]";
@@ -20,6 +20,9 @@ export interface Piece {
 
 /** Every piece of work, area by area, in the order the site lists them. */
 export const ALL_PIECES: Piece[] = AREAS.flatMap((a, area) => a.parts.map((part, index) => ({ part, area, index, color: a.colorB })));
+
+/** The strongest pieces, in the order of `FEATURED` (lib/content/areas.ts). */
+export const FEATURED_PIECES: Piece[] = FEATURED.flatMap((name) => ALL_PIECES.find((p) => p.part.name === name) ?? []);
 
 export function hostOf(href: string) {
   try {
